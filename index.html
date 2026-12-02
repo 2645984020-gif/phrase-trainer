@@ -1,0 +1,2686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3efe5">
+  <title>短语自测</title>
+  <style>
+    :root {
+      --bg: #f3efe5;
+      --surface: #fffdf8;
+      --surface-soft: #faf7ef;
+      --ink: #17322d;
+      --ink-soft: #526560;
+      --muted: #7b8882;
+      --line: #e2dccd;
+      --line-strong: #d2c9b5;
+      --accent: #166b58;
+      --accent-strong: #0f5748;
+      --accent-soft: #e4f0ea;
+      --gold: #b68019;
+      --gold-deep: #7a5308;
+      --gold-soft: #fff2cf;
+      --unknown: #a65335;
+      --unknown-soft: #f8e8e1;
+      --shadow-card: 0 20px 55px rgba(45, 52, 40, 0.10), 0 2px 4px rgba(45, 52, 40, 0.04);
+      --radius-card: 28px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100svh;
+      min-height: 100dvh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 7%, rgba(214, 178, 95, 0.20), transparent 33%),
+        radial-gradient(circle at 92% 90%, rgba(22, 107, 88, 0.10), transparent 38%),
+        var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      overflow-x: hidden;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(22, 107, 88, 0.34);
+      outline-offset: 3px;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: min(100%, 560px);
+      min-height: 100svh;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: calc(18px + env(safe-area-inset-top)) 18px
+        calc(14px + env(safe-area-inset-bottom));
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 2px 0;
+    }
+
+    .eyebrow {
+      margin: 0 0 4px;
+      color: var(--muted);
+      font-size: 0.67rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.15;
+    }
+
+    .reset-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 13px;
+      color: var(--ink-soft);
+      background: rgba(255, 253, 248, 0.62);
+      border: 1px solid rgba(210, 201, 181, 0.78);
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .reset-button:active {
+      background: var(--surface);
+      border-color: var(--line-strong);
+      transform: scale(0.97);
+    }
+
+    .reset-button svg {
+      flex: 0 0 auto;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      background: rgba(226, 220, 205, 0.52);
+      border: 1px solid rgba(210, 201, 181, 0.5);
+      border-radius: 18px;
+    }
+
+    .mode-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 0 10px;
+      color: var(--ink-soft);
+      background: transparent;
+      border: 0;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .mode-button.is-active {
+      color: var(--ink);
+      background: var(--surface);
+      box-shadow: 0 3px 10px rgba(33, 44, 36, 0.08);
+    }
+
+    .mode-count {
+      display: inline-grid;
+      place-items: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      color: var(--ink-soft);
+      background: rgba(23, 50, 45, 0.08);
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .mode-button.is-active .mode-count {
+      color: var(--accent-strong);
+      background: var(--accent-soft);
+    }
+
+    .main {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .study {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .study-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 292px;
+      padding: 17px 20px 20px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .study-card::before {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #c6922a, #e4c06a 55%, #f4e0a7);
+      content: "";
+      opacity: 0;
+      transform: scaleX(0.55);
+      transform-origin: left;
+      transition: opacity 0.25s ease, transform 0.35s ease;
+    }
+
+    .study-card.is-marked {
+      background: linear-gradient(180deg, #fffdf7 0%, #fffdf8 58%, #fffbf1 100%);
+      border-color: rgba(182, 128, 25, 0.48);
+      box-shadow:
+        0 22px 55px rgba(120, 88, 18, 0.11),
+        0 2px 4px rgba(45, 52, 40, 0.04);
+    }
+
+    .study-card.is-marked::before {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 44px;
+    }
+
+    .card-kicker {
+      color: var(--muted);
+      font-size: 0.71rem;
+      font-weight: 750;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-tools {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .speak-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 11px;
+      color: var(--accent-strong);
+      background: var(--accent-soft);
+      border: 1px solid rgba(22, 107, 88, 0.18);
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 750;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease,
+        box-shadow 0.18s ease, transform 0.12s ease;
+    }
+
+    .speak-button:active {
+      transform: scale(0.97);
+    }
+
+    .speak-button.is-speaking {
+      color: #ffffff;
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 7px 16px rgba(22, 107, 88, 0.2);
+    }
+
+    .speak-icon {
+      flex: 0 0 auto;
+      width: 16px;
+      height: 16px;
+    }
+
+    .speak-button.is-speaking .speak-icon {
+      animation: speaker-pulse 0.85s ease-in-out infinite;
+    }
+
+    .mark-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 44px;
+      padding: 0 12px;
+      color: var(--ink-soft);
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease,
+        transform 0.12s ease;
+    }
+
+    .mark-button:active {
+      transform: scale(0.97);
+    }
+
+    .mark-icon {
+      color: var(--gold);
+      font-size: 1.06rem;
+      line-height: 1;
+    }
+
+    .mark-button[aria-pressed="true"] {
+      color: var(--gold-deep);
+      background: var(--gold-soft);
+      border-color: rgba(182, 128, 25, 0.42);
+    }
+
+    .phrase-wrap {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      padding: 24px 2px 22px;
+    }
+
+    .phrase {
+      width: 100%;
+      margin: 0;
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", "Noto Serif", serif;
+      font-size: clamp(2rem, 9.4vw, 3.15rem);
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      line-height: 1.14;
+      overflow-wrap: anywhere;
+      text-align: center;
+      text-wrap: balance;
+    }
+
+    .phrase.is-long {
+      font-size: clamp(1.55rem, 7.2vw, 2.35rem);
+      line-height: 1.2;
+    }
+
+    .phrase.is-very-long {
+      font-size: clamp(1.24rem, 5.8vw, 1.8rem);
+      line-height: 1.32;
+    }
+
+    .meaning {
+      padding: 17px 2px 3px;
+      border-top: 1px dashed var(--line-strong);
+      animation: meaning-in 0.32s ease both;
+    }
+
+    .meaning-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 9px;
+      color: var(--muted);
+      font-size: 0.67rem;
+      font-weight: 750;
+      letter-spacing: 0.12em;
+    }
+
+    .meaning-label::before,
+    .meaning-label::after {
+      width: 22px;
+      height: 1px;
+      background: var(--line-strong);
+      content: "";
+    }
+
+    .meaning-text {
+      margin: 0;
+      color: var(--accent-strong);
+      font-size: clamp(1.08rem, 4.4vw, 1.32rem);
+      font-weight: 650;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+      text-align: center;
+    }
+
+    .tap-hint {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: auto 0 0;
+      padding-top: 8px;
+      color: var(--muted);
+      font-size: 0.79rem;
+      letter-spacing: 0.01em;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .tap-dot {
+      flex: 0 0 auto;
+      width: 7px;
+      height: 7px;
+      background: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 0 0 rgba(22, 107, 88, 0.22);
+      animation: tap-pulse 2.2s infinite;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      animation: actions-in 0.3s ease both;
+    }
+
+    .answer-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 62px;
+      padding: 10px 14px;
+      border: 1.5px solid transparent;
+      border-radius: 20px;
+      font-size: 1.03rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .answer-button:active {
+      transform: scale(0.975);
+    }
+
+    .answer-symbol {
+      display: inline-grid;
+      place-items: center;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      font-size: 0.82rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .answer-button--known {
+      color: #ffffff;
+      background: var(--accent);
+      box-shadow: 0 9px 22px rgba(15, 87, 72, 0.22);
+    }
+
+    .answer-button--known .answer-symbol {
+      background: rgba(255, 255, 255, 0.17);
+    }
+
+    .answer-button--unknown {
+      color: var(--unknown);
+      background: #fffaf7;
+      border-color: rgba(166, 83, 53, 0.24);
+      box-shadow: 0 8px 20px rgba(96, 53, 35, 0.07);
+    }
+
+    .answer-button--unknown .answer-symbol {
+      background: var(--unknown-soft);
+    }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-height: 46px;
+      padding: 8px 14px;
+      color: var(--muted);
+      background: rgba(255, 253, 248, 0.36);
+      border: 1px solid rgba(210, 201, 181, 0.52);
+      border-radius: 16px;
+      font-size: 0.82rem;
+    }
+
+    .stat {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .stat strong {
+      color: var(--ink);
+      font-size: 1.04rem;
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #knownCount {
+      color: var(--accent);
+    }
+
+    #unknownCount {
+      color: var(--unknown);
+    }
+
+    .stats-divider {
+      width: 1px;
+      height: 16px;
+      background: var(--line);
+    }
+
+    .stats-note {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 0.72rem;
+      white-space: nowrap;
+    }
+
+    .empty {
+      padding: 38px 22px;
+      text-align: center;
+      background: rgba(255, 253, 248, 0.56);
+      border: 1.5px dashed var(--line-strong);
+      border-radius: var(--radius-card);
+    }
+
+    .empty-icon {
+      display: inline-grid;
+      place-items: center;
+      width: 56px;
+      height: 56px;
+      margin-bottom: 15px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 18px;
+    }
+
+    .empty-icon.is-gold {
+      color: var(--gold-deep);
+      background: var(--gold-soft);
+    }
+
+    .empty h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .empty p {
+      max-width: 310px;
+      margin: 9px auto 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.65;
+    }
+
+    .secondary-button {
+      min-height: 50px;
+      margin-top: 20px;
+      padding: 0 22px;
+      color: var(--accent-strong);
+      background: var(--surface);
+      border: 1px solid rgba(22, 107, 88, 0.24);
+      border-radius: 16px;
+      font-size: 0.92rem;
+      font-weight: 750;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(22, 107, 88, 0.08);
+    }
+
+    .secondary-button:active {
+      background: var(--accent-soft);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(82px + env(safe-area-inset-bottom));
+      left: 50%;
+      z-index: 80;
+      width: max-content;
+      max-width: calc(100vw - 32px);
+      padding: 12px 17px;
+      color: #ffffff;
+      background: var(--ink);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      box-shadow: 0 12px 30px rgba(18, 40, 34, 0.24);
+      font-size: 0.83rem;
+      font-weight: 600;
+      line-height: 1.4;
+      text-align: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate(-50%, 10px) scale(0.98);
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+    }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(14, 29, 24, 0.48);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      animation: backdrop-in 0.2s ease both;
+    }
+
+    .modal-panel {
+      position: relative;
+      width: min(100%, 460px);
+      padding: 12px 20px 20px;
+      background: var(--surface);
+      border-radius: 28px;
+      box-shadow: 0 24px 70px rgba(12, 27, 22, 0.25);
+      animation: sheet-up 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .modal-handle {
+      width: 38px;
+      height: 4px;
+      margin: 0 auto 18px;
+      background: var(--line-strong);
+      border-radius: 99px;
+    }
+
+    .modal-panel h2 {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .modal-panel p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.65;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 10px;
+    }
+
+    .modal-actions button {
+      min-height: 52px;
+      padding: 8px 12px;
+      border-radius: 16px;
+      font-size: 0.92rem;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .cancel-button {
+      color: var(--ink-soft);
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+    }
+
+    .confirm-button {
+      color: #ffffff;
+      background: #a54d33;
+      border: 1px solid #a54d33;
+      box-shadow: 0 8px 18px rgba(135, 56, 35, 0.18);
+    }
+
+    .confirm-button:active {
+      background: #8f402a;
+    }
+
+    .noscript {
+      margin: 24px 18px;
+      padding: 16px;
+      color: var(--unknown);
+      background: var(--unknown-soft);
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    @keyframes meaning-in {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes actions-in {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes tap-pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(22, 107, 88, 0.22);
+      }
+      65% {
+        box-shadow: 0 0 0 7px rgba(22, 107, 88, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(22, 107, 88, 0);
+      }
+    }
+
+    @keyframes speaker-pulse {
+      0%,
+      100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.14);
+      }
+    }
+
+    @keyframes backdrop-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes sheet-up {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (min-width: 640px) {
+      .modal {
+        align-items: center;
+        padding: 24px;
+      }
+
+      .modal-panel {
+        padding: 16px 24px 24px;
+      }
+    }
+
+    @media (max-width: 359px) {
+      .app {
+        padding-right: 14px;
+        padding-left: 14px;
+      }
+
+      .study-card {
+        padding-right: 16px;
+        padding-left: 16px;
+      }
+
+      .mode-button {
+        font-size: 0.86rem;
+      }
+
+      .reset-button {
+        padding: 0 11px;
+        font-size: 0.78rem;
+      }
+
+      .speak-label {
+        display: none;
+      }
+    }
+
+    @media (max-height: 700px) {
+      .app {
+        gap: 12px;
+        padding-top: calc(12px + env(safe-area-inset-top));
+      }
+
+      .study-card {
+        min-height: 246px;
+      }
+
+      .phrase-wrap {
+        padding: 17px 2px 16px;
+      }
+
+      .answer-button {
+        min-height: 56px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">PHRASE PRACTICE</p>
+        <h1>短语自测</h1>
+      </div>
+      <button class="reset-button" id="resetButton" type="button" hidden>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 4v5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M5.5 9a8 8 0 1 1-.6 5.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span>从头开始</span>
+      </button>
+    </header>
+
+    <nav class="mode-switch" id="modeSwitch" aria-label="背诵模式" hidden>
+      <button class="mode-button is-active" id="normalModeButton" type="button" aria-pressed="true">
+        <span>普通模式</span>
+        <span class="mode-count" id="normalModeCount">0</span>
+      </button>
+      <button class="mode-button" id="focusModeButton" type="button" aria-pressed="false">
+        <span>重点模式</span>
+        <span class="mode-count" id="focusModeCount">0</span>
+      </button>
+    </nav>
+
+    <main class="main">
+      <section class="study" id="studyView" hidden>
+        <article class="study-card" id="studyCard">
+          <div class="card-head">
+            <span class="card-kicker" id="cardKicker"></span>
+            <div class="card-tools">
+              <button class="speak-button" id="speakButton" type="button"
+                aria-label="朗读短语（美式发音）" title="朗读短语（美式发音）">
+                <svg class="speak-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 9.25v5.5h3.8L13 18.5v-13L7.8 9.25H4Z"
+                    stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                  <path d="M16 9a4.3 4.3 0 0 1 0 6"
+                    stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M18.8 6.3a8 8 0 0 1 0 11.4"
+                    stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <span class="speak-label" id="speakLabel">朗读</span>
+              </button>
+              <button class="mark-button" id="markButton" type="button" aria-pressed="false">
+                <span class="mark-icon" id="markIcon" aria-hidden="true">☆</span>
+                <span id="markLabel">标记重点</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="phrase-wrap">
+            <h2 class="phrase" id="phraseText"></h2>
+          </div>
+
+          <div class="meaning" id="meaning" hidden aria-live="polite">
+            <div class="meaning-label">中文释义</div>
+            <p class="meaning-text" id="meaningText"></p>
+          </div>
+
+          <p class="tap-hint" id="tapHint">
+            <span class="tap-dot" aria-hidden="true"></span>
+            轻点页面空白处显示释义
+          </p>
+        </article>
+
+        <div class="actions" id="actions" hidden>
+          <button class="answer-button answer-button--known" id="knownButton" type="button">
+            <span class="answer-symbol" aria-hidden="true">✓</span>
+            <span>认识</span>
+          </button>
+          <button class="answer-button answer-button--unknown" id="unknownButton" type="button">
+            <span class="answer-symbol" aria-hidden="true">?</span>
+            <span>不认识</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="empty" id="emptyDeck" hidden>
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none">
+            <path d="M5 4.8h9.2A3.8 3.8 0 0 1 18 8.6V20H8.2A3.2 3.2 0 0 1 5 16.8V4.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M5 16.8A3.2 3.2 0 0 1 8.2 13.6H18" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M9 8.2h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2>暂无短语，请先添加</h2>
+        <p>打开本文件的 <code>phrases</code> 数组，将短语粘贴进去，即可开始背诵。</p>
+      </section>
+
+      <section class="empty" id="emptyFocus" hidden>
+        <div class="empty-icon is-gold" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <path d="m12 3.7 2.56 5.18 5.72.83-4.14 4.04.98 5.7L12 16.77l-5.12 2.68.98-5.7L3.72 9.7l5.72-.83L12 3.7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2>暂无重点短语，请先标记</h2>
+        <p>在普通模式中，点卡片上的「标记重点」按钮，即可加入重点背诵。</p>
+        <button class="secondary-button" id="backToNormalButton" type="button">返回普通模式</button>
+      </section>
+    </main>
+
+    <footer class="stats" aria-label="学习统计">
+      <div class="stat">
+        <span>认识</span>
+        <strong id="knownCount">0</strong>
+      </div>
+      <span class="stats-divider" aria-hidden="true"></span>
+      <div class="stat">
+        <span>不认识</span>
+        <strong id="unknownCount">0</strong>
+      </div>
+      <span class="stats-note" id="statsNote">共 0 条</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <div class="modal" id="resetModal" data-no-reveal hidden>
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="resetTitle" aria-describedby="resetDescription">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <h2 id="resetTitle">从头开始？</h2>
+      <p id="resetDescription">将清空普通模式和重点模式的进度，以及认识 / 不认识记录。重点标记会保留。</p>
+      <div class="modal-actions">
+        <button class="cancel-button" id="cancelResetButton" type="button">取消</button>
+        <button class="confirm-button" id="confirmResetButton" type="button">确认从头开始</button>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <p class="noscript">需要启用 JavaScript 才能使用短语自测。</p>
+  </noscript>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ==================== 在此处粘贴短语库 ==================== */
+      // 已根据《专升本英语·必备英语词语搭配》PDF 填入 923 条，可直接替换下方数组更新。
+      const phrases = [
+        { phrase: "(be) about to", meaning: "刚要，即将" },
+        { phrase: "(be) absorbed in", meaning: "专心于" },
+        { phrase: "account for", meaning: "说明（原因等）" },
+        { phrase: "(be) accused of", meaning: "控告，谴责" },
+        { phrase: "(be) acquainted with", meaning: "熟悉，熟知" },
+        { phrase: "acquaint oneself with sth.", meaning: "使（自己）熟悉，熟知" },
+        { phrase: "adapt to", meaning: "适应，适合，改编" },
+        { phrase: "add to", meaning: "增添，增加；补充说" },
+        { phrase: "add up to", meaning: "合计达，总计" },
+        { phrase: "adhere to", meaning: "附着，坚持" },
+        { phrase: "adjust to", meaning: "（使）适应于，把……调节到" },
+        { phrase: "agree to", meaning: "（+物）同意，赞同" },
+        { phrase: "agree with", meaning: "（+人）同意，赞同" },
+        { phrase: "aim at", meaning: "瞄准，对准；致力于，旨在" },
+        { phrase: "amount to", meaning: "合计，共计，等于" },
+        { phrase: "apologize to sb. for sth.", meaning: "为……而向……道歉" },
+        { phrase: "apply for", meaning: "申请，请求" },
+        { phrase: "apply to", meaning: "适用于，应用于" },
+        { phrase: "appeal to", meaning: "诉诸，求助" },
+        { phrase: "approve of", meaning: "赞成，同意；批准，核准" },
+        { phrase: "arise from", meaning: "由……引起，由……产生" },
+        { phrase: "arrive at", meaning: "到达（小地方）；达成，得出" },
+        { phrase: "arrive in", meaning: "到达（大地方）" },
+        { phrase: "as far as... be concerned", meaning: "就……来说" },
+        { phrase: "ask after", meaning: "探问，问候" },
+        { phrase: "ask for", meaning: "询问，要求" },
+        { phrase: "assign sb. to sth.", meaning: "选派，指派" },
+        { phrase: "associate with", meaning: "使联合，使联系，交往" },
+        { phrase: "attach to", meaning: "系上，贴上；使附属；使依恋" },
+        { phrase: "attempt at", meaning: "企图，努力" },
+        { phrase: "attend to", meaning: "照顾，护理，专心于" },
+        { phrase: "attribute to", meaning: "把……归因于，归咎于" },
+        { phrase: "break away(from)", meaning: "突然离开，强行逃脱" },
+        { phrase: "break down", meaning: "损坏；分解，瓦解" },
+        { phrase: "break in (on)", meaning: "强行进入，闯入；打断，插嘴" },
+        { phrase: "break into", meaning: "闯入" },
+        { phrase: "break off", meaning: "中止，中断" },
+        { phrase: "break out", meaning: "逃出；突然发生，爆发" },
+        { phrase: "break through", meaning: "突破，突围" },
+        { phrase: "break up", meaning: "中止；结束；打碎，拆散" },
+        { phrase: "bring about", meaning: "导致，引起" },
+        { phrase: "bring down", meaning: "击落；打倒；降低" },
+        { phrase: "bring forth", meaning: "产生；提出" },
+        { phrase: "bring forward", meaning: "提出；提议" },
+        { phrase: "bring out", meaning: "出版，推出；使显出，生产" },
+        { phrase: "bring to", meaning: "使恢复知觉" },
+        { phrase: "bring up", meaning: "教育，培养，使成长" },
+        { phrase: "back up", meaning: "支持，援助；后退" },
+        { phrase: "bear/keep in mind", meaning: "记住" },
+        { phrase: "begin with", meaning: "从……开始" },
+        { phrase: "believe in", meaning: "相信，信任" },
+        { phrase: "belong to", meaning: "（在所有权关系等方面）属于" },
+        { phrase: "benefit from/by", meaning: "受益，获益" },
+        { phrase: "blame for/on/onto", meaning: "责备" },
+        { phrase: "boast of/about", meaning: "自夸，夸耀" },
+        { phrase: "build up", meaning: "积累，堵塞；树立" },
+        { phrase: "burn out", meaning: "烧光，烧毁；烧起来" },
+        { phrase: "burst into+n", meaning: "爆发，突然发作" },
+        { phrase: "burst out+v-ing", meaning: "爆发，突然发作" },
+        { phrase: "come across", meaning: "（偶然）发现；（偶然）碰见" },
+        { phrase: "come by", meaning: "得到，获得" },
+        { phrase: "come off", meaning: "发生，举行；成功；脱落，分开" },
+        { phrase: "come on", meaning: "来吧，快点；开始；进展；上演" },
+        { phrase: "come out", meaning: "出版；现出；结果是" },
+        { phrase: "come round(around)", meaning: "苏醒，复原" },
+        { phrase: "come through", meaning: "经历，脱险" },
+        { phrase: "come to", meaning: "总计，达到；苏醒，复原" },
+        { phrase: "come up", meaning: "走近，上来；发生" },
+        { phrase: "come up to", meaning: "达到，符合，比得上" },
+        { phrase: "come up with", meaning: "提出，提供" },
+        { phrase: "cut across", meaning: "走捷径，抄近路" },
+        { phrase: "cut back", meaning: "消减，减少" },
+        { phrase: "cut down(on)", meaning: "消减，降低" },
+        { phrase: "cut in", meaning: "（汽车）抢挡；插嘴，打断" },
+        { phrase: "call at", meaning: "访问，拜访" },
+        { phrase: "cut off", meaning: "切断，使隔绝；阻断" },
+        { phrase: "call for", meaning: "邀请；要求，需要" },
+        { phrase: "cut out", meaning: "删除，停止" },
+        { phrase: "call forth", meaning: "唤起，引起；振作起，鼓起" },
+        { phrase: "call off", meaning: "放弃，取消" },
+        { phrase: "call on/upon", meaning: "访问，拜访；号召，呼吁" },
+        { phrase: "call up", meaning: "召集，动员；打电话；使人想起" },
+        { phrase: "call away", meaning: "感动；冲昏头脑；冲去" },
+        { phrase: "carry on", meaning: "继续下去，坚持下去；从事，经营" },
+        { phrase: "call out", meaning: "贯彻，执行；实现" },
+        { phrase: "care for", meaning: "照顾，照料；喜欢" },
+        { phrase: "catch up with", meaning: "赶上" },
+        { phrase: "check in", meaning: "办理登记手续" },
+        { phrase: "check out", meaning: "记账离开，检验，核查" },
+        { phrase: "cheer up", meaning: "高兴，振作" },
+        { phrase: "clear away", meaning: "把……清除掉，收拾" },
+        { phrase: "clear up", meaning: "使变清；放晴；清理" },
+        { phrase: "combine with", meaning: "结合，联合" },
+        { phrase: "comment on", meaning: "评论" },
+        { phrase: "communicate with", meaning: "与……通信；交流" },
+        { phrase: "compare to", meaning: "比较，对比，把……比作" },
+        { phrase: "compare with", meaning: "比较，对比" },
+        { phrase: "compensate for", meaning: "补偿，赔偿" },
+        { phrase: "complain about/of", meaning: "抱怨，申诉" },
+        { phrase: "comply with", meaning: "照做，遵照应允" },
+        { phrase: "conceive of", meaning: "想象，设想" },
+        { phrase: "concentrate on", meaning: "集中，专心" },
+        { phrase: "(be) concerned with", meaning: "关心，挂念，从事于" },
+        { phrase: "confine to/within", meaning: "限制" },
+        { phrase: "conflict with", meaning: "冲突，抵触" },
+        { phrase: "congratulate on", meaning: "祝贺，向……致祝词" },
+        { phrase: "consent to", meaning: "同意，赞成" },
+        { phrase: "consist of", meaning: "由……组成" },
+        { phrase: "consult with", meaning: "商量，商议" },
+        { phrase: "contrast with", meaning: "对比，和……形成对照" },
+        { phrase: "contribute to", meaning: "捐献，捐助，贡献；投稿" },
+        { phrase: "control over", meaning: "控制，支配" },
+        { phrase: "convert to", meaning: "变化，变换，转换" },
+        { phrase: "convince of", meaning: "使确信，使信服" },
+        { phrase: "cope with", meaning: "对付，应付" },
+        { phrase: "correspond to", meaning: "相当，相类似" },
+        { phrase: "correspond with", meaning: "相符合" },
+        { phrase: "count on", meaning: "倚靠，指望" },
+        { phrase: "count up", meaning: "算出……的总数，共计" },
+        { phrase: "cover up", meaning: "掩饰，掩盖" },
+        { phrase: "cure of", meaning: "治愈，医治；矫正" },
+        { phrase: "consist in", meaning: "在于；存在于" },
+        { phrase: "can/could not help", meaning: "禁不住，忍不住" },
+        { phrase: "drop by/in", meaning: "顺便来访" },
+        { phrase: "drop off", meaning: "减弱，减少" },
+        { phrase: "drop out", meaning: "退出，离队，退学" },
+        { phrase: "dedicate to", meaning: "奉献，把……用在" },
+        { phrase: "deduce from", meaning: "演绎，推断" },
+        { phrase: "define...as", meaning: "把……定义为" },
+        { phrase: "depend on/upon", meaning: "取决于，依靠，信赖，相信" },
+        { phrase: "derive from", meaning: "起源，衍生" },
+        { phrase: "despair of", meaning: "对……绝望" },
+        { phrase: "deviate from", meaning: "背离，偏离" },
+        { phrase: "devote to", meaning: "将……奉献（给），致力于" },
+        { phrase: "die down", meaning: "变弱，逐渐消失" },
+        { phrase: "die out", meaning: "消失，灭绝" },
+        { phrase: "differ from", meaning: "不同" },
+        { phrase: "differ with", meaning: "与……意见不同" },
+        { phrase: "direct to/at", meaning: "把……对准，针对" },
+        { phrase: "disagree with", meaning: "不同意，不一致" },
+        { phrase: "disappoint at", meaning: "对……失望" },
+        { phrase: "disappoint with", meaning: "对……失望" },
+        { phrase: "discharge from", meaning: "排出，流出；释放，解雇；出院" },
+        { phrase: "dispose of", meaning: "处理，销毁，去掉" },
+        { phrase: "distribute over", meaning: "散布" },
+        { phrase: "divide by", meaning: "除" },
+        { phrase: "do away with", meaning: "废除，除掉" },
+        { phrase: "do without", meaning: "没有……也行" },
+        { phrase: "double up", meaning: "弯着身子；把……折起来" },
+        { phrase: "draw in", meaning: "（火车、汽车）到站" },
+        { phrase: "draw on", meaning: "动用，利用，吸，抽（烟）" },
+        { phrase: "draw up", meaning: "起草，制订" },
+        { phrase: "dress up", meaning: "打扮，穿上盛装" },
+        { phrase: "deal in", meaning: "经营" },
+        { phrase: "deal with", meaning: "处理，论述，涉及" },
+        { phrase: "engage in", meaning: "使从事于，使忙于" },
+        { phrase: "equip with", meaning: "装备，配备" },
+        { phrase: "exchange for", meaning: "交换，调换，兑换" },
+        { phrase: "experiment on/with", meaning: "进行实验" },
+        { phrase: "expose to", meaning: "使暴露，受到，使曝光" },
+        { phrase: "fall back on", meaning: "求助于，依靠" },
+        { phrase: "fall behind", meaning: "落后" },
+        { phrase: "fall in with", meaning: "符合，与……一致；碰见" },
+        { phrase: "fall out", meaning: "争吵；结果是；解散" },
+        { phrase: "fall through", meaning: "落空，失败" },
+        { phrase: "face up to", meaning: "大胆面向" },
+        { phrase: "feed on/with", meaning: "向……提供，以……为食" },
+        { phrase: "feel for", meaning: "摸索，摸索着寻找" },
+        { phrase: "figure out", meaning: "计算出" },
+        { phrase: "fill in/out", meaning: "填充，填写" },
+        { phrase: "find out", meaning: "查明，发现" },
+        { phrase: "free of/from", meaning: "无……的，免去……" },
+        { phrase: "focus on", meaning: "（使）聚焦，（使）集中" },
+        { phrase: "frown upon", meaning: "皱眉" },
+        { phrase: "get across", meaning: "解释清楚，使人了解" },
+        { phrase: "get along(with)", meaning: "有进展，有进步；生活得，过得" },
+        { phrase: "get at", meaning: "够得着，触及，意思是，理解" },
+        { phrase: "get away", meaning: "逃脱，离开，走开" },
+        { phrase: "get by", meaning: "通过，经过" },
+        { phrase: "get down", meaning: "从……下来，写下" },
+        { phrase: "get down to", meaning: "开始，着手" },
+        { phrase: "get in", meaning: "进入；收获，收回" },
+        { phrase: "get into", meaning: "进入，陷入" },
+        { phrase: "get off", meaning: "从……下来，离开，动身，开始" },
+        { phrase: "get out of", meaning: "逃避，改掉" },
+        { phrase: "get over", meaning: "克服；（从病中）恢复过来" },
+        { phrase: "get rid of", meaning: "除去，摆脱" },
+        { phrase: "get through", meaning: "结束，完成；接通电话；度过（时间）" },
+        { phrase: "get together", meaning: "集合，聚集" },
+        { phrase: "give away", meaning: "泄露，分送" },
+        { phrase: "give back", meaning: "送还，恢复" },
+        { phrase: "give in", meaning: "交上；投降，屈服" },
+        { phrase: "give off", meaning: "放出，释放" },
+        { phrase: "give out", meaning: "分发，放出" },
+        { phrase: "give rise to", meaning: "引起，使发生" },
+        { phrase: "give up", meaning: "停止，放弃" },
+        { phrase: "give way to", meaning: "给……让路，对……让步" },
+        { phrase: "go after", meaning: "追求" },
+        { phrase: "go ahead", meaning: "开始，前进，领先" },
+        { phrase: "go along with", meaning: "陪同前行，随行" },
+        { phrase: "go around/round", meaning: "足够分配；流传" },
+        { phrase: "go back on", meaning: "违背" },
+        { phrase: "go by", meaning: "（时间）过去；遵守，遵循" },
+        { phrase: "go down", meaning: "下降，降低；被载入，传下去" },
+        { phrase: "go for", meaning: "竭力想取得，喜爱；适用于" },
+        { phrase: "go in for", meaning: "从事，致力于，追求，沉迷于" },
+        { phrase: "go into", meaning: "进入，研究，调查" },
+        { phrase: "go off", meaning: "爆炸，发射；动身，离开" },
+        { phrase: "go out", meaning: "外出；熄灭；过时" },
+        { phrase: "go over", meaning: "检查，审查；复习，重温" },
+        { phrase: "go through", meaning: "经历，经受，详细检查" },
+        { phrase: "go with", meaning: "伴随，与……协调" },
+        { phrase: "go without", meaning: "没有……而将就对付" },
+        { phrase: "glance at/over", meaning: "扫视" },
+        { phrase: "guard against", meaning: "防止，防范" },
+        { phrase: "get rid of", meaning: "使摆脱，使去掉" },
+        { phrase: "hold out", meaning: "维持，支持；坚持，不屈服" },
+        { phrase: "hold up", meaning: "举起，承载；阻挡，延迟；抢截，拦截" },
+        { phrase: "hand down", meaning: "流传下来，传给，往下传" },
+        { phrase: "hand in", meaning: "交上，递交" },
+        { phrase: "hand on", meaning: "传下来，依次传递" },
+        { phrase: "hand out", meaning: "分发，散发，发给" },
+        { phrase: "hand over", meaning: "交出，移交，让与" },
+        { phrase: "hold back", meaning: "踌躇，退缩；阻止，抑制" },
+        { phrase: "hold on", meaning: "继续，握住不放" },
+        { phrase: "hold on to", meaning: "紧紧抓住，坚持" },
+        { phrase: "hang about", meaning: "闲荡，闲待着" },
+        { phrase: "hang on", meaning: "坚持，抓紧不放，不挂断" },
+        { phrase: "hang on to", meaning: "紧紧抓住" },
+        { phrase: "hang up", meaning: "挂断（电话）" },
+        { phrase: "head for", meaning: "（使）朝……行进，（使）走向" },
+        { phrase: "head on", meaning: "迎面的，正面的" },
+        { phrase: "hear of/about", meaning: "听到" },
+        { phrase: "hear from", meaning: "收到……的信" },
+        { phrase: "help oneself to", meaning: "自用，自取（食物等）" },
+        { phrase: "hinder from", meaning: "阻止，妨碍" },
+        { phrase: "hurry up", meaning: "（使）赶快，匆匆完成" },
+        { phrase: "identify with", meaning: "认为……等同于……" },
+        { phrase: "impose on", meaning: "把……强加给" },
+        { phrase: "impress on", meaning: "留下印象" },
+        { phrase: "improve on/upon", meaning: "改进，超过" },
+        { phrase: "inform of/about", meaning: "通知，告诉" },
+        { phrase: "inform against/on", meaning: "告发，检举" },
+        { phrase: "inquire of/about", meaning: "询问，打听，调查" },
+        { phrase: "insist on/upon", meaning: "坚决要求，坚持" },
+        { phrase: "interfere in/with", meaning: "干涉，介入；妨碍，干扰" },
+        { phrase: "involve in", meaning: "卷入，陷入，牵涉，包含" },
+        { phrase: "keep back", meaning: "阻止，抑制；隐瞒，保留" },
+        { phrase: "keep down", meaning: "控制，压制，镇压；压低，放低（声音）" },
+        { phrase: "keep off", meaning: "不接近，避开" },
+        { phrase: "keep on", meaning: "继续不断，保持" },
+        { phrase: "keep to", meaning: "坚持，保持；遵守，信守" },
+        { phrase: "keep up", meaning: "保持，维持，继续进行，坚持" },
+        { phrase: "keep up with", meaning: "向……看齐，跟上" },
+        { phrase: "knock down", meaning: "击倒，撞倒" },
+        { phrase: "knock out", meaning: "击倒，击昏" },
+        { phrase: "lay aside", meaning: "把……搁置一边；储蓄" },
+        { phrase: "lay down", meaning: "放下，制定" },
+        { phrase: "lay off", meaning: "（临时）解雇；休息" },
+        { phrase: "lay out", meaning: "布置，安排；设计，制定；摆开" },
+        { phrase: "let alone", meaning: "不干涉；更不用说" },
+        { phrase: "let down", meaning: "放下，降低；使失望" },
+        { phrase: "let go(of)", meaning: "放开，松手" },
+        { phrase: "let off", meaning: "放（炮、烟火），开（枪）；宽恕，免除" },
+        { phrase: "let out", meaning: "放掉，放出，发出；放大（衣服），放松（绳子）" },
+        { phrase: "live by", meaning: "靠……生活" },
+        { phrase: "live on", meaning: "以……为食，靠……生活" },
+        { phrase: "live through", meaning: "度过，经受住" },
+        { phrase: "live up to", meaning: "做到，不辜负" },
+        { phrase: "look after", meaning: "照顾，照料，照管；注意，关心" },
+        { phrase: "look at", meaning: "看，朝……看；看待" },
+        { phrase: "look back", meaning: "回头看；回顾，回忆" },
+        { phrase: "look down on", meaning: "看不起，轻视" },
+        { phrase: "look for", meaning: "寻找，寻求" },
+        { phrase: "look forward to", meaning: "盼望，期待；预期，预料" },
+        { phrase: "look in", meaning: "顺便访问，顺便看望" },
+        { phrase: "look into", meaning: "调查，观察；过问，窥视" },
+        { phrase: "look on", meaning: "旁观，观看；看待，视作" },
+        { phrase: "look out", meaning: "留神，注意，提防" },
+        { phrase: "look over", meaning: "把……看一遍，察看，参观" },
+        { phrase: "look through", meaning: "仔细查看；浏览，温习" },
+        { phrase: "look up", meaning: "查阅，查考；寻找（某人）" },
+        { phrase: "laugh at", meaning: "因……而笑，嘲笑" },
+        { phrase: "lead to", meaning: "导致，通往" },
+        { phrase: "learn of", meaning: "听到，获悉" },
+        { phrase: "learn from", meaning: "向……学习" },
+        { phrase: "leave alone", meaning: "不干涉" },
+        { phrase: "leave behind", meaning: "留下，忘记带" },
+        { phrase: "leave for", meaning: "动身去" },
+        { phrase: "leave off", meaning: "（使）停止" },
+        { phrase: "leave out", meaning: "遗漏，略去" },
+        { phrase: "lie in", meaning: "在于" },
+        { phrase: "limit to", meaning: "限制，限定" },
+        { phrase: "line up", meaning: "排成一行" },
+        { phrase: "long for", meaning: "渴望，极想" },
+        { phrase: "make for", meaning: "走向，驶向；有助于，有利于" },
+        { phrase: "make out", meaning: "写出，开出；看出，辨认出；理解，了解" },
+        { phrase: "make up", meaning: "组成，构成；捏造，编造；化装；补充" },
+        { phrase: "make up for", meaning: "补偿，弥补" },
+        { phrase: "major in", meaning: "主修，专攻" },
+        { phrase: "meet with", meaning: "遇见，碰到" },
+        { phrase: "mistake for", meaning: "把……误认为" },
+        { phrase: "mix up", meaning: "搅匀，拌和；混淆，搞混" },
+        { phrase: "model on/after", meaning: "模仿" },
+        { phrase: "multiply by", meaning: "乘以" },
+        { phrase: "name after", meaning: "给……取名，命名" },
+        { phrase: "object to", meaning: "反对，不赞成" },
+        { phrase: "occur to", meaning: "被想到，被想起" },
+        { phrase: "operate on", meaning: "运转，开动；动手术" },
+        { phrase: "originate in/from", meaning: "起源，发生；首创" },
+        { phrase: "owe to", meaning: "应把……归功于" },
+        { phrase: "pay back", meaning: "偿还，回报" },
+        { phrase: "pay for", meaning: "支付，付出代价" },
+        { phrase: "pay off", meaning: "还清（债）；得到好结果，取得成功" },
+        { phrase: "pick out", meaning: "选出；挑出，拣出；辨认，辨认出" },
+        { phrase: "pick up", meaning: "搭起；增加；（车）中途拉（人）；学会" },
+        { phrase: "pull down", meaning: "拆毁，拉倒；拉下，降低" },
+        { phrase: "pull in", meaning: "（车）停下，进站，（船）到岸" },
+        { phrase: "pull off", meaning: "脱（帽、衣等）" },
+        { phrase: "pull on", meaning: "穿，戴" },
+        { phrase: "pull out", meaning: "拨出，抽出，取出；（车、船）驶出；减速" },
+        { phrase: "pull up", meaning: "（使）停下" },
+        { phrase: "put across/over", meaning: "解释清楚，说明" },
+        { phrase: "put aside", meaning: "储存，保留" },
+        { phrase: "put away", meaning: "放好，收好；储存" },
+        { phrase: "put down", meaning: "记下，放下，镇压，平定" },
+        { phrase: "put forward", meaning: "提出" },
+        { phrase: "put in", meaning: "开进（港口、码头）；插（话）；加入、加进" },
+        { phrase: "put off", meaning: "推迟，推延" },
+        { phrase: "put on", meaning: "穿上，戴上；上演；增加（体重）" },
+        { phrase: "put out", meaning: "熄灭，关（灯）；公布；伸出；生产；出版" },
+        { phrase: "put up", meaning: "建造，搭起，张贴，提（价）；提供食宿" },
+        { phrase: "put up with", meaning: "容忍，忍受" },
+        { phrase: "pass on", meaning: "传授，传递" },
+        { phrase: "persist in", meaning: "坚持不懈，执意；持续" },
+        { phrase: "piece together", meaning: "拼合，拼凑" },
+        { phrase: "plunge into", meaning: "纵身投入；猛冲，使突然陷入" },
+        { phrase: "point at/to", meaning: "指，指向，表明" },
+        { phrase: "point out", meaning: "指出" },
+        { phrase: "prefer to", meaning: "更喜欢，宁愿" },
+        { phrase: "preside at/over", meaning: "主持" },
+        { phrase: "prevail over", meaning: "取胜，占优势：盛行" },
+        { phrase: "prevent from", meaning: "预防，防止" },
+        { phrase: "profit by/from", meaning: "得利，获益" },
+        { phrase: "protect from", meaning: "保护，保卫" },
+        { phrase: "provide sb. with sth.", meaning: "提供，供给" },
+        { phrase: "provide sth. for sb.", meaning: "提供，供给" },
+        { phrase: "participate in", meaning: "参与，参加" },
+        { phrase: "pass away", meaning: "去世" },
+        { phrase: "quarrel about/over", meaning: "争吵，口角" },
+        { phrase: "run away with", meaning: "（感情等）战胜，不受……约束；拐走（财物）" },
+        { phrase: "run down", meaning: "撞倒，撞沉；追捕；贬低；减少；变弱" },
+        { phrase: "run into", meaning: "遇到（困难等）；偶然碰见，撞上；共计" },
+        { phrase: "run out(of)", meaning: "用完，耗尽" },
+        { phrase: "run over", meaning: "碾过，游览" },
+        { phrase: "run through", meaning: "贯穿，普遍存在于；游览" },
+        { phrase: "range over", meaning: "论及，涉及" },
+        { phrase: "react against", meaning: "反应，起反作用" },
+        { phrase: "read about/of", meaning: "读到" },
+        { phrase: "reason with", meaning: "理喻，劝告" },
+        { phrase: "recover from", meaning: "痊愈；重新获得" },
+        { phrase: "refer to", meaning: "参考，查阅，涉及，提到" },
+        { phrase: "refer to... as", meaning: "把……称为，把……当成" },
+        { phrase: "regard... as", meaning: "把……看成，认为" },
+        { phrase: "register with", meaning: "注册登记" },
+        { phrase: "relate to", meaning: "有关联" },
+        { phrase: "rely on/upon", meaning: "依靠，依赖" },
+        { phrase: "remark about/on", meaning: "评论，议论" },
+        { phrase: "remember to", meaning: "向……致意，代……问候" },
+        { phrase: "remind sb. of sth.", meaning: "使想起" },
+        { phrase: "remind sb. to do sth.", meaning: "提醒某人做某事" },
+        { phrase: "reply to", meaning: "回答，答复" },
+        { phrase: "report to", meaning: "指导，报告" },
+        { phrase: "resign to", meaning: "辞职，辞去，放弃" },
+        { phrase: "resort to", meaning: "求助，诉诸，凭借" },
+        { phrase: "respond to", meaning: "响应，回答" },
+        { phrase: "rest on", meaning: "依靠，依赖" },
+        { phrase: "restrain from", meaning: "阻碍，控制" },
+        { phrase: "result from", meaning: "起因于，因……而造成" },
+        { phrase: "result in", meaning: "导致，结果是" },
+        { phrase: "ring off", meaning: "挂断电话" },
+        { phrase: "ring up", meaning: "打电话" },
+        { phrase: "rob of", meaning: "抢劫，盗取" },
+        { phrase: "set in", meaning: "开始，流行" },
+        { phrase: "set off", meaning: "出发，动身；引出，使发生" },
+        { phrase: "set out", meaning: "陈列，显示；动身，启程；制定，着手" },
+        { phrase: "set up", meaning: "创立，建立，树立；资助" },
+        { phrase: "show in", meaning: "领（人）进入，把（客人）领进" },
+        { phrase: "show off", meaning: "炫耀，卖弄" },
+        { phrase: "show up", meaning: "使呈现，使醒目" },
+        { phrase: "stand by", meaning: "支持；站在一边；袖手旁观；做好准备" },
+        { phrase: "stand for", meaning: "是……的缩写；代表，意味着；支持" },
+        { phrase: "stand out", meaning: "清晰地显出；杰出，出色" },
+        { phrase: "stand up for", meaning: "支持，维护；保卫" },
+        { phrase: "see off", meaning: "给……送行" },
+        { phrase: "see through", meaning: "看穿，识破；干完，干到底" },
+        { phrase: "see to", meaning: "注意，负责，照料；修理" },
+        { phrase: "set about", meaning: "开始，着手" },
+        { phrase: "set aside", meaning: "挑出，拨出，留出，拒绝" },
+        { phrase: "set back", meaning: "推迟，延缓，阻碍" },
+        { phrase: "set down", meaning: "卸下，放下，记下，记入" },
+        { phrase: "scrape through", meaning: "勉强通过" },
+        { phrase: "search for", meaning: "搜索，寻找，探查" },
+        { phrase: "seek after/for", meaning: "寻找，探索，试图，企图" },
+        { phrase: "select from", meaning: "挑选，选择" },
+        { phrase: "send for", meaning: "派人去请，召唤；函索" },
+        { phrase: "send in", meaning: "递送，呈送，提交" },
+        { phrase: "send off", meaning: "邮寄，发送" },
+        { phrase: "separate from", meaning: "（使）分离，（使）分开" },
+        { phrase: "settle down", meaning: "定居；解决，调停" },
+        { phrase: "settle to", meaning: "静下心来" },
+        { phrase: "shake off", meaning: "摆脱，甩掉" },
+        { phrase: "share in", meaning: "分担，分享" },
+        { phrase: "share with", meaning: "分配，分享，共用" },
+        { phrase: "side with", meaning: "支持，站在……的一边" },
+        { phrase: "slow down/up", meaning: "（使）放慢，减速" },
+        { phrase: "smell of", meaning: "有……的气味" },
+        { phrase: "specialize in", meaning: "专门研究，专攻" },
+        { phrase: "speed up", meaning: "加速" },
+        { phrase: "stem from", meaning: "起源于" },
+        { phrase: "step on", meaning: "踩，踏上" },
+        { phrase: "step up", meaning: "加快，加紧，提高" },
+        { phrase: "stick to", meaning: "粘在……上；坚持，信守" },
+        { phrase: "subject to", meaning: "使遭受，使服从" },
+        { phrase: "submit to", meaning: "使服从，屈服；呈送，提交" },
+        { phrase: "substitute for", meaning: "代替，取代" },
+        { phrase: "subtract from", meaning: "减去" },
+        { phrase: "succeed in", meaning: "成功" },
+        { phrase: "suffer from", meaning: "使痛苦，患病；受损失" },
+        { phrase: "sum up", meaning: "总结，概括" },
+        { phrase: "surrender to", meaning: "投降" },
+        { phrase: "switch off", meaning: "（用开关）关掉" },
+        { phrase: "switch on", meaning: "（用开关）开启" },
+        { phrase: "sympathize/-ise with", meaning: "同情，怜悯，共鸣" },
+        { phrase: "take after", meaning: "（在外貌、性格等方面）与（父、母）相像" },
+        { phrase: "take down", meaning: "拆，拆卸，拆除；记下，写下" },
+        { phrase: "take for", meaning: "把……认为是，把……看成为" },
+        { phrase: "take in", meaning: "欺骗；领会，理解，接纳，接受，吸收" },
+        { phrase: "take off", meaning: "起飞；匆匆离开；脱下" },
+        { phrase: "take over", meaning: "接收，接管；借用，承袭" },
+        { phrase: "take to", meaning: "对……产生好感，开始喜欢，开始从事" },
+        { phrase: "take up", meaning: "开始从事，占去，占据" },
+        { phrase: "turn down", meaning: "拒绝，关小，调低" },
+        { phrase: "turn in", meaning: "交还，上交" },
+        { phrase: "turn out", meaning: "结果是，（最后）证明是，制造，生产" },
+        { phrase: "turn over", meaning: "仔细考虑；翻转" },
+        { phrase: "turn to", meaning: "变成；求助于，借助于" },
+        { phrase: "turn up", meaning: "出现，来到；开大，调大" },
+        { phrase: "talk over", meaning: "讨论，议论" },
+        { phrase: "taste of", meaning: "有……味道" },
+        { phrase: "tell from", meaning: "辨别，认出" },
+        { phrase: "think better of", meaning: "经考虑对……改变看法" },
+        { phrase: "think of", meaning: "想起，想一想，考虑，关心" },
+        { phrase: "think of... as", meaning: "把……看作，认为……是" },
+        { phrase: "think over", meaning: "仔细考虑" },
+        { phrase: "throw away", meaning: "扔掉，抛弃；浪费（金钱等）" },
+        { phrase: "throw up", meaning: "呕吐" },
+        { phrase: "touch on", meaning: "谈及，提及" },
+        { phrase: "try on", meaning: "试穿" },
+        { phrase: "try out", meaning: "试用，试验" },
+        { phrase: "tune in(to)", meaning: "收听" },
+        { phrase: "use up", meaning: "用完，耗尽" },
+        { phrase: "vary as", meaning: "随……的变化而变化" },
+        { phrase: "vary in", meaning: "在……方面有变化" },
+        { phrase: "vary with", meaning: "随……而变化" },
+        { phrase: "wait for", meaning: "等，等候" },
+        { phrase: "wait on", meaning: "服侍，侍候" },
+        { phrase: "warm up", meaning: "（使）暖起来" },
+        { phrase: "watch out(for)", meaning: "密切注重，提防" },
+        { phrase: "wear off", meaning: "渐渐减少，逐渐消失" },
+        { phrase: "wear out", meaning: "穿破，磨损；（使）疲乏，（使）耗尽" },
+        { phrase: "wipe out", meaning: "彻底摧毁，消灭" },
+        { phrase: "wonder at", meaning: "对……感到惊讶" },
+        { phrase: "work at", meaning: "从事于，致力于" },
+        { phrase: "work on", meaning: "继续工作，从事于" },
+        { phrase: "work out", meaning: "算出；想出，制定出，解决" },
+        { phrase: "worry about", meaning: "（使）担心，（使）发愁" },
+        { phrase: "write off", meaning: "取消，注销，勾销" },
+        { phrase: "yield to", meaning: "屈服，服从" },
+        { phrase: "absence from", meaning: "缺席，不在" },
+        { phrase: "absence of", meaning: "缺乏" },
+        { phrase: "access to", meaning: "……的入口，通路" },
+        { phrase: "acquaintance with", meaning: "相识，了解" },
+        { phrase: "action on sth.", meaning: "对……的作用" },
+        { phrase: "addition to sth.", meaning: "增加" },
+        { phrase: "admission to /into", meaning: "进入，入（场，学，会）" },
+        { phrase: "admission of sth.", meaning: "承认" },
+        { phrase: "advance in", meaning: "改进，进步" },
+        { phrase: "advantage over", meaning: "优于……的有利条件" },
+        { phrase: "affection for/towards", meaning: "爱，喜欢" },
+        { phrase: "answer to", meaning: "……的答案" },
+        { phrase: "anxiety for sth.", meaning: "渴望" },
+        { phrase: "apology to sb. for sth.", meaning: "道歉" },
+        { phrase: "appeal to sb. for sth.", meaning: "恳求，呼吁" },
+        { phrase: "appeal for", meaning: "魅力，吸引力" },
+        { phrase: "appetite for", meaning: "对……的欲望" },
+        { phrase: "application to", meaning: "把……应用于……" },
+        { phrase: "approach to", meaning: "类似，办法，通道" },
+        { phrase: "argument of sth. /to sth.", meaning: "赞成/反对……的理由" },
+        { phrase: "arrangement for", meaning: "对……的安排" },
+        { phrase: "attack on", meaning: "对……的进攻，攻击" },
+        { phrase: "attempt at", meaning: "尝试，企图" },
+        { phrase: "attention to", meaning: "对……的注意" },
+        { phrase: "attraction for", meaning: "对……的吸引力" },
+        { phrase: "balance between", meaning: "……之间的平衡" },
+        { phrase: "barrier to", meaning: "……的障碍" },
+        { phrase: "belief in", meaning: "对……的信仰，相信" },
+        { phrase: "candidate for", meaning: "候选人，人选" },
+        { phrase: "check on", meaning: "检查，阻止" },
+        { phrase: "claim for sth.", meaning: "要求" },
+        { phrase: "collision with sb. /sth.", meaning: "碰撞，冲突" },
+        { phrase: "comment on/about", meaning: "对……的评论" },
+        { phrase: "complaint of /about", meaning: "抱怨，控告" },
+        { phrase: "compromise between/on", meaning: "折中，妥协" },
+        { phrase: "concentration on sth", meaning: "专心，集中精力" },
+        { phrase: "concern about/for/over", meaning: "担心" },
+        { phrase: "confidence in", meaning: "对……的信任，相信" },
+        { phrase: "connection between", meaning: "关系，连接" },
+        { phrase: "consent to sth.", meaning: "同意" },
+        { phrase: "with/to sth. contact with sb./sth.", meaning: "接触，联系" },
+        { phrase: "contest for sth.", meaning: "争夺，竞争" },
+        { phrase: "contradiction between", meaning: "矛盾，不一致" },
+        { phrase: "contrast to/with sth.", meaning: "对比，对照" },
+        { phrase: "contribution to", meaning: "贡献，捐献，促成" },
+        { phrase: "conversation with sb. about sth.", meaning: "对话" },
+        { phrase: "conversion of sth. into sth.", meaning: "转变，转换" },
+        { phrase: "credit for sth.", meaning: "荣誉，赞扬" },
+        { phrase: "damage to sth.", meaning: "损坏" },
+        { phrase: "danger to sb. /sth.", meaning: "危险" },
+        { phrase: "decision on/against", meaning: "做/不做……的决定" },
+        { phrase: "decrease in sth.", meaning: "……的减少" },
+        { phrase: "defence against", meaning: "防御，保卫" },
+        { phrase: "delegate to", meaning: "参加……的代表" },
+        { phrase: "demand for", meaning: "对……的需求" },
+        { phrase: "departure from", meaning: "离开" },
+        { phrase: "desire for sth.", meaning: "渴望" },
+        { phrase: "difference between... in..", meaning: "不同，在……差异下" },
+        { phrase: "difference between... over..", meaning: "分歧" },
+        { phrase: "dispute about", meaning: "争论，辩论" },
+        { phrase: "distinction between", meaning: "区别" },
+        { phrase: "doubt about", meaning: "怀疑" },
+        { phrase: "effect on", meaning: "对……的作用" },
+        { phrase: "emphasis on", meaning: "对……的强调，注重" },
+        { phrase: "encounter with", meaning: "遭遇，遇到" },
+        { phrase: "enthusiasm about/for", meaning: "热情" },
+        { phrase: "entrance to", meaning: "……的入口，入场" },
+        { phrase: "envy of sb.", meaning: "嫉妒" },
+        { phrase: "exception to", meaning: "……的例外" },
+        { phrase: "exposure to sth.", meaning: "暴露" },
+        { phrase: "fancy for sth.", meaning: "喜爱" },
+        { phrase: "faith in", meaning: "对……的信任，信仰" },
+        { phrase: "glance at", meaning: "扫视" },
+        { phrase: "gratitude to sb.", meaning: "感激" },
+        { phrase: "guess at sth.", meaning: "猜测" },
+        { phrase: "hatred for/of", meaning: "仇恨" },
+        { phrase: "hazard to", meaning: "危险" },
+        { phrase: "hunger for", meaning: "渴望" },
+        { phrase: "impact on/ upon", meaning: "对……的撞击，巨大影响" },
+        { phrase: "improvement on/in", meaning: "对……的改进，提高" },
+        { phrase: "increase in sth.", meaning: "增加，增长" },
+        { phrase: "independence from", meaning: "独立，自主" },
+        { phrase: "influence on", meaning: "对……的影响" },
+        { phrase: "inquiry about", meaning: "对……的查询" },
+        { phrase: "inquiry into", meaning: "对……的调查" },
+        { phrase: "interaction with sth.", meaning: "相互作用" },
+        { phrase: "interference in/with", meaning: "干涉，阻碍" },
+        { phrase: "introduction to", meaning: "引言，介绍，入门" },
+        { phrase: "invitation to", meaning: "邀请" },
+        { phrase: "investment in sth.", meaning: "投资" },
+        { phrase: "loyalty to sb. /sth.", meaning: "忠诚" },
+        { phrase: "memorial to sb. /sth.", meaning: "纪念碑" },
+        { phrase: "obstacle to sth.", meaning: "……的障碍" },
+        { phrase: "objection to sth.", meaning: "反对" },
+        { phrase: "opponent of sth.", meaning: "对手" },
+        { phrase: "passion for", meaning: "对……的强烈爱好，热爱" },
+        { phrase: "precaution against", meaning: "预防，警惕" },
+        { phrase: "pity for sb. /sth.", meaning: "可怜，怜悯" },
+        { phrase: "preference for sth.", meaning: "偏爱" },
+        { phrase: "preface to", meaning: "……的前言" },
+        { phrase: "preference to sth.", meaning: "优先" },
+        { phrase: "proposal for sth.", meaning: "建议" },
+        { phrase: "prejudice against", meaning: "对……的偏见，偏重" },
+        { phrase: "preparation for", meaning: "准备" },
+        { phrase: "in favour of", meaning: "……赞成，支持" },
+        { phrase: "protection for sb.", meaning: "保护" },
+        { phrase: "protest against sth.", meaning: "抗议" },
+        { phrase: "pull at/on sth.", meaning: "拉，拖" },
+        { phrase: "ratio of sth. to sth.", meaning: "比率" },
+        { phrase: "reaction to", meaning: "对……的反应" },
+        { phrase: "reason for", meaning: "原因，理由" },
+        { phrase: "reference to", meaning: "提及，参考" },
+        { phrase: "regard for", meaning: "对……的注意，尊重" },
+        { phrase: "remedy for", meaning: "补救，解决" },
+        { phrase: "reply to sb. /sth.", meaning: "对……的回答" },
+        { phrase: "reputation for", meaning: "名声，名气" },
+        { phrase: "request for sth.", meaning: "要求" },
+        { phrase: "research on/into", meaning: "对……的研究，调查" },
+        { phrase: "resistance to", meaning: "对……的抵抗，阻力" },
+        { phrase: "response to", meaning: "对……的回答，反应" },
+        { phrase: "responsibility for", meaning: "责任，负责" },
+        { phrase: "restraint on sb./sth.", meaning: "限制，约束" },
+        { phrase: "search for", meaning: "对……的搜寻" },
+        { phrase: "service to", meaning: "服务，贡献" },
+        { phrase: "similarity between", meaning: "……的相似之处" },
+        { phrase: "skill at", meaning: "技巧，熟练" },
+        { phrase: "solution to", meaning: "……的解决办法" },
+        { phrase: "sorrow at/for/over", meaning: "悲哀，悲痛" },
+        { phrase: "stress on", meaning: "对……的强调" },
+        { phrase: "supplement to sth.", meaning: "补充，增刊" },
+        { phrase: "sympathy for", meaning: "对……的同情" },
+        { phrase: "sympathy with", meaning: "对……的赞同" },
+        { phrase: "taste for", meaning: "对……的爱好，喜爱" },
+        { phrase: "taste in", meaning: "对……的审美能力" },
+        { phrase: "tendency to sth.", meaning: "趋向，趋势" },
+        { phrase: "trust in", meaning: "对……的信赖，信任" },
+        { phrase: "wish for", meaning: "欲望，愿望" },
+        { phrase: "absent from", meaning: "缺席，不在" },
+        { phrase: "accustomed to", meaning: "习惯于，常……" },
+        { phrase: "applicable to", meaning: "可应用于，适应于" },
+        { phrase: "ashamed of", meaning: "羞耻，对……感到惭愧" },
+        { phrase: "aware of", meaning: "意识到，知道" },
+        { phrase: "beneficial to", meaning: "对……有益，对……有利" },
+        { phrase: "blind to", meaning: "对……视而不见，盲目的" },
+        { phrase: "bound for/to", meaning: "准备到……去的，开往/驶往……的；一定" },
+        { phrase: "capable of", meaning: "有……能力技能的；能……的，可……的" },
+        { phrase: "characteristic of", meaning: "特有的，表示……特性的，代表……" },
+        { phrase: "common to", meaning: "共同的，共有的" },
+        { phrase: "compatible with", meaning: "与……和谐相处，符合" },
+        { phrase: "confident of", meaning: "相信，确有" },
+        { phrase: "conscious of", meaning: "意识到，知道" },
+        { phrase: "consistent with", meaning: "与……符合，与……一致" },
+        { phrase: "content with", meaning: "对……感到满意/满足" },
+        { phrase: "contrary to", meaning: "和……相反，违犯" },
+        { phrase: "convenient to/for", meaning: "对……方便" },
+        { phrase: "crazy about/on", meaning: "对……着迷，热衷" },
+        { phrase: "crazy for", meaning: "渴望" },
+        { phrase: "critical of", meaning: "对……感到不满，对……表示责" },
+        { phrase: "dependent on/upon", meaning: "依靠，依赖" },
+        { phrase: "distinct from", meaning: "与……不同" },
+        { phrase: "diverse from", meaning: "和……不一样" },
+        { phrase: "doubtful about/of", meaning: "对……怀疑" },
+        { phrase: "due to", meaning: "由于，因为；应归于" },
+        { phrase: "eager for/about/after", meaning: "渴求……" },
+        { phrase: "economical of", meaning: "节约，节俭" },
+        { phrase: "equivalent to", meaning: "等于，相当于" },
+        { phrase: "essential to/for", meaning: "必要的，基本的，不可少的" },
+        { phrase: "familiar to", meaning: "熟悉" },
+        { phrase: "familiar with", meaning: "熟悉" },
+        { phrase: "fit for", meaning: "适合，能胜任……" },
+        { phrase: "fond of", meaning: "喜欢" },
+        { phrase: "foreign to", meaning: "与……无关，不相干；陌生的" },
+        { phrase: "good at", meaning: "擅长" },
+        { phrase: "generous with/in (doing)", meaning: "大方，慷慨" },
+        { phrase: "grateful to sb. for..", meaning: "对……表示感谢" },
+        { phrase: "guilty of", meaning: "犯了……罪，对……感到内疚" },
+        { phrase: "helpful to", meaning: "对……有益，对……有帮助" },
+        { phrase: "identical to/with", meaning: "与……完全相似/同" },
+        { phrase: "ignorant of", meaning: "无知，不知道" },
+        { phrase: "independent of", meaning: "不依赖，不靠" },
+        { phrase: "indispensable for", meaning: "必需的" },
+        { phrase: "inferior to", meaning: "不如，劣于" },
+        { phrase: "innocent of", meaning: "无罪的，清白的" },
+        { phrase: "jealous of", meaning: "妒忌，爱惜" },
+        { phrase: "keen on", meaning: "对……着迷，喜爱" },
+        { phrase: "liable to", meaning: "易患……的，会受法律制裁的，可能……" },
+        { phrase: "liable for", meaning: "有责任" },
+        { phrase: "loyal to", meaning: "对……忠诚的" },
+        { phrase: "new to", meaning: "不熟悉的，没有经验" },
+        { phrase: "opposite to", meaning: "对立的，对面的；相反的" },
+        { phrase: "preferable to", meaning: "更好的，更可取的" },
+        { phrase: "prior to", meaning: "在……之前" },
+        { phrase: "proportional to", meaning: "与……相称，与……成比例" },
+        { phrase: "proud of", meaning: "对……感到骄傲" },
+        { phrase: "qualified for", meaning: "称职的，胜任的" },
+        { phrase: "qualified in", meaning: "胜任，合适" },
+        { phrase: "ready for", meaning: "准备好" },
+        { phrase: "relative to", meaning: "和……相应，和……有关" },
+        { phrase: "relevant to", meaning: "与……有关" },
+        { phrase: "representative of", meaning: "代表" },
+        { phrase: "resistant to", meaning: "耐……的，对……有抵抗力的" },
+        { phrase: "responsible to sb. for sth.", meaning: "对……负责" },
+        { phrase: "ripe for", meaning: "准备好，时机成熟" },
+        { phrase: "secure from/against", meaning: "安全的" },
+        { phrase: "sensitive to", meaning: "对……敏感，对……灵敏" },
+        { phrase: "shy of", meaning: "对……迟疑，对……有戒心，畏缩" },
+        { phrase: "similar to", meaning: "和……相似" },
+        { phrase: "skil(l)ful at/in", meaning: "精于，善于" },
+        { phrase: "strict with", meaning: "对……要求严格" },
+        { phrase: "subject to", meaning: "易受……的，受……支配的，将会……的" },
+        { phrase: "sufficient for", meaning: "足够，满足……" },
+        { phrase: "suitable for/to", meaning: "适合……的" },
+        { phrase: "superior to", meaning: "比……好，优于……" },
+        { phrase: "suspicious of", meaning: "对……起疑心，猜疑" },
+        { phrase: "thirsty for", meaning: "渴望……" },
+        { phrase: "tired of", meaning: "厌倦，厌烦" },
+        { phrase: "typical of", meaning: "典型的，有代表性的" },
+        { phrase: "uncertain of/about/as to", meaning: "对……不确定" },
+        { phrase: "worthy of", meaning: "值得……" },
+        { phrase: "above all", meaning: "最重要的是，尤其是" },
+        { phrase: "after all", meaning: "毕竟，终究" },
+        { phrase: "ahead of time", meaning: "提前" },
+        { phrase: "all at once", meaning: "突然；同时，一起" },
+        { phrase: "all but", meaning: "几乎，差不多；除了……都" },
+        { phrase: "all of a sudden", meaning: "忽然，突然，出乎意料地" },
+        { phrase: "all over", meaning: "到处，遍及" },
+        { phrase: "all over again", meaning: "再一次，重新" },
+        { phrase: "all right", meaning: "满意的；安然无恙的；好，行" },
+        { phrase: "all the same", meaning: "仍然，照样地" },
+        { phrase: "all the time", meaning: "一直，始终" },
+        { phrase: "and so on/forth", meaning: "等等，诸如此类" },
+        { phrase: "anything but", meaning: "除……以外任何事（物），根本不" },
+        { phrase: "apart from", meaning: "除……以外（别无，尚有）" },
+        { phrase: "as a matter of fact", meaning: "事实上，其实" },
+        { phrase: "as a result", meaning: "作为结果，因此" },
+        { phrase: "as a result of", meaning: "作为……的结果，由于" },
+        { phrase: "as a rule", meaning: "通常，多半，照例" },
+        { phrase: "as for/to", meaning: "至于，关于" },
+        { phrase: "as regards", meaning: "关于，有关，至于" },
+        { phrase: "as usual", meaning: "像往常一样，照例" },
+        { phrase: "as well", meaning: "也，又，同样，还" },
+        { phrase: "aside from", meaning: "除了……以外（尚有）" },
+        { phrase: "at a loss", meaning: "困惑，不知所措；亏本地" },
+        { phrase: "at a time", meaning: "每次，一次；一度" },
+        { phrase: "at all costs", meaning: "不惜任何代价，无论如何" },
+        { phrase: "at all events=in any event", meaning: "不管怎样，无论如何" },
+        { phrase: "at all times", meaning: "无论何时，一直" },
+        { phrase: "at anyrate", meaning: "无论如何；至少" },
+        { phrase: "at best", meaning: "充其量，至多" },
+        { phrase: "at first", meaning: "起先，最初" },
+        { phrase: "at first sight", meaning: "乍一看，初看起来" },
+        { phrase: "at hand", meaning: "近在手边，在附近；即将到来" },
+        { phrase: "at heart", meaning: "在内心里，本质上" },
+        { phrase: "at home", meaning: "在家（乡），在国内；自在" },
+        { phrase: "at intervals", meaning: "不时；每隔……时间（或距离）" },
+        { phrase: "at large", meaning: "自由行动的；详尽的" },
+        { phrase: "at last", meaning: "终于" },
+        { phrase: "at least", meaning: "至少，无论如何" },
+        { phrase: "at length", meaning: "最后，终于；详细地" },
+        { phrase: "at most", meaning: "至多，不超过" },
+        { phrase: "at no time", meaning: "从不，决不" },
+        { phrase: "at once", meaning: "立刻，马上；同时，一起" },
+        { phrase: "at one time", meaning: "同时；曾经，一度" },
+        { phrase: "at present", meaning: "现在，目前" },
+        { phrase: "at sb's disposal", meaning: "由某人支配，供……使用" },
+        { phrase: "at the cost of", meaning: "以……为代价" },
+        { phrase: "at the same time", meaning: "同时；然而，不过" },
+        { phrase: "at this rate", meaning: "照此速度，照这样下去" },
+        { phrase: "at times", meaning: "有时，不时，间或" },
+        { phrase: "back and forth", meaning: "来回地，反复地" },
+        { phrase: "because of", meaning: "因为，由于" },
+        { phrase: "before long", meaning: "不久（以后）" },
+        { phrase: "beside the point", meaning: "离题，不中肯，不相干的" },
+        { phrase: "beyond question", meaning: "毫无疑问，确定无疑" },
+        { phrase: "by accident", meaning: "偶然" },
+        { phrase: "by air", meaning: "通过航空途径" },
+        { phrase: "by all means", meaning: "尽一切办法；一定，务必" },
+        { phrase: "by chance", meaning: "偶然；意外地，碰巧" },
+        { phrase: "by far", meaning: "……得多；最……" },
+        { phrase: "by hand", meaning: "用手，用体力" },
+        { phrase: "by itself", meaning: "单独地，独自地；自动地" },
+        { phrase: "by means of", meaning: "用，依靠" },
+        { phrase: "by mistake", meaning: "错误地；无意中（做了某错事）" },
+        { phrase: "by no means", meaning: "决不；并没有" },
+        { phrase: "by oneself", meaning: "单独地，独自地" },
+        { phrase: "by reason of", meaning: "由于，因为" },
+        { phrase: "by the way", meaning: "顺便地；附带说说" },
+        { phrase: "by/in virtue of", meaning: "依靠……（的力量）；由于" },
+        { phrase: "by way of", meaning: "经过，经由；通过……方法（或形式）" },
+        { phrase: "for ever", meaning: "永远；永久地" },
+        { phrase: "for example", meaning: "例如" },
+        { phrase: "for good", meaning: "永久地；决定性地" },
+        { phrase: "for instance", meaning: "例如，比如" },
+        { phrase: "for the better", meaning: "好转，向好的方向发展" },
+        { phrase: "for the moment", meaning: "暂时；目前" },
+        { phrase: "for the present", meaning: "暂时；目前" },
+        { phrase: "for the sake of", meaning: "为了，为了……的利益" },
+        { phrase: "for the time being", meaning: "暂时，眼下" },
+        { phrase: "from time to time", meaning: "有时；不时" },
+        { phrase: "in a hurry", meaning: "匆忙；很快地；急于" },
+        { phrase: "in a moment", meaning: "立即，马上，一会儿" },
+        { phrase: "in a sense", meaning: "从某种意义上说" },
+        { phrase: "in a/one way", meaning: "从某一点上看，在某种程度上" },
+        { phrase: "in a/one word", meaning: "简言之，总之，一句话" },
+        { phrase: "in accordance with", meaning: "与……一致；按照，依据" },
+        { phrase: "in addition", meaning: "另外，加之" },
+        { phrase: "in addition to", meaning: "除……之外（还）" },
+        { phrase: "in advance", meaning: "预先，事先" },
+        { phrase: "in all", meaning: "总共，合计" },
+        { phrase: "in any case", meaning: "无论如何，总之" },
+        { phrase: "in brief", meaning: "简言之；以简洁的形式" },
+        { phrase: "in case of", meaning: "假使……，如果发生……，防备……" },
+        { phrase: "in charge of", meaning: "主管，负责" },
+        { phrase: "in common", meaning: "共用的，共有的" },
+        { phrase: "in consequence", meaning: "结果，因此" },
+        { phrase: "in consequence of", meaning: "由于……的缘故" },
+        { phrase: "in debt", meaning: "欠债，欠情" },
+        { phrase: "in detail", meaning: "详细地" },
+        { phrase: "in difficulty", meaning: "处境困难" },
+        { phrase: "in effect", meaning: "实际上；事实上" },
+        { phrase: "in fact", meaning: "其实，实际上" },
+        { phrase: "in favour of", meaning: "赞同，支持；有利于……" },
+        { phrase: "in front of", meaning: "在……前面，面对" },
+        { phrase: "in future=from now on", meaning: "今后，从今以后" },
+        { phrase: "in general", meaning: "一般说来，大体上" },
+        { phrase: "in half", meaning: "分成两半" },
+        { phrase: "in hand", meaning: "（工作等）在进行中；待办理" },
+        { phrase: "in honour of", meaning: "向……表示敬意；为庆祝；为纪念" },
+        { phrase: "in itself", meaning: "本质上，就其本身而言" },
+        { phrase: "in line", meaning: "成一直线，成一排，协调；有秩序" },
+        { phrase: "in line with", meaning: "跟……一致，符合" },
+        { phrase: "in memory of", meaning: "以纪念，为了纪念……" },
+        { phrase: "in no case", meaning: "决不，无论如何不" },
+        { phrase: "in no time", meaning: "立刻，很快，马上" },
+        { phrase: "in no way", meaning: "一点也不；决不" },
+        { phrase: "in order", meaning: "整齐，按顺序；状况良好" },
+        { phrase: "in order to", meaning: "为了，以……为目的" },
+        { phrase: "in other words", meaning: "也就是说，换句话说" },
+        { phrase: "in part", meaning: "在某种程度上；部分地" },
+        { phrase: "in particular", meaning: "特别地；尤其" },
+        { phrase: "in person", meaning: "亲自；本人；身体上；外貌上" },
+        { phrase: "in place", meaning: "在合适的位置；适当的，相称的" },
+        { phrase: "in place of", meaning: "代替，取代，交换" },
+        { phrase: "in practice", meaning: "在实践中；实际上；在不断练习中" },
+        { phrase: "in proportion to", meaning: "与……成比例；与……相称" },
+        { phrase: "in public", meaning: "公开地，当众" },
+        { phrase: "in quantity=in large quantities", meaning: "大量" },
+        { phrase: "in question", meaning: "正被谈论的" },
+        { phrase: "in/with relation to", meaning: "关于，涉及，有关；与……相比" },
+        { phrase: "in return", meaning: "作为报答；作为回报" },
+        { phrase: "in return for", meaning: "作为……的交换；作为……的报答" },
+        { phrase: "in short", meaning: "总之，简言之" },
+        { phrase: "in/within sight of", meaning: "被见到，看得见；在望，在即" },
+        { phrase: "in spite of", meaning: "不管，不顾" },
+        { phrase: "in step", meaning: "步调一致地；合拍" },
+        { phrase: "in step with", meaning: "与……步调一致" },
+        { phrase: "in tears", meaning: "流着泪；含着泪；哭着" },
+        { phrase: "in the course of", meaning: "在……期间，在……过程中" },
+        { phrase: "in the distance", meaning: "在远处" },
+        { phrase: "in the end", meaning: "最后，终于" },
+        { phrase: "in the event of", meaning: "如果……发生，万一" },
+        { phrase: "in(the) face of", meaning: "面对；即使；在……前面" },
+        { phrase: "in the first place", meaning: "首先，第一点；本来" },
+        { phrase: "in the future", meaning: "将来" },
+        { phrase: "in(the) least", meaning: "一点儿，丝毫" },
+        { phrase: "in the light of", meaning: "鉴于，由于；按照，根据" },
+        { phrase: "in the way", meaning: "挡道的，妨碍人的，使人不便的" },
+        { phrase: "in time", meaning: "及时，最后，终于" },
+        { phrase: "in/within touch", meaning: "联系，接触；在……的附近" },
+        { phrase: "in touch with", meaning: "与……有联系，有……的消息" },
+        { phrase: "in turn", meaning: "依次，轮流；转而，反过来" },
+        { phrase: "in vain", meaning: "徒劳，白辛苦；不尊敬地" },
+        { phrase: "instead of", meaning: "代替，而不是……" },
+        { phrase: "more or less", meaning: "或多或少，左右，有点儿" },
+        { phrase: "no doubt", meaning: "无疑地；（口）很可能" },
+        { phrase: "no longer", meaning: "不再" },
+        { phrase: "no more", meaning: "不再；不再存在；也不" },
+        { phrase: "now and then", meaning: "时而，不时，偶尔" },
+        { phrase: "of course", meaning: "当然，自然" },
+        { phrase: "off and on/on and off", meaning: "有时；断断续续地；间歇地" },
+        { phrase: "off duty", meaning: "下班" },
+        { phrase: "on a large scale", meaning: "大规模地" },
+        { phrase: "on a small scale", meaning: "小规模地" },
+        { phrase: "on account of", meaning: "因为，由于" },
+        { phrase: "on(an/the) average", meaning: "平均而言，通常" },
+        { phrase: "on behalf of", meaning: "代表，为了……" },
+        { phrase: "on board", meaning: "在船（或车、飞机）上" },
+        { phrase: "on business", meaning: "因事，因公" },
+        { phrase: "on/upon condition that", meaning: "如果，在……条件下" },
+        { phrase: "on duty", meaning: "值班；当班" },
+        { phrase: "on earth", meaning: "在世界上；究竟，到底" },
+        { phrase: "on fire", meaning: "起火，着火" },
+        { phrase: "on foot", meaning: "步行" },
+        { phrase: "on guard", meaning: "站岗，值班" },
+        { phrase: "on hand", meaning: "现有，在手头；在场，到场" },
+        { phrase: "on occasion(s)", meaning: "间或，有时" },
+        { phrase: "on one's guard", meaning: "警惕，提防" },
+        { phrase: "on one's own", meaning: "（口）独自地；独立地，靠自己的力量" },
+        { phrase: "on purpose", meaning: "有意；故意地" },
+        { phrase: "on sale", meaning: "出售；上市；廉价出售" },
+        { phrase: "on schedule", meaning: "按时间表；准时" },
+        { phrase: "on second thoughts", meaning: "进一步考虑后，继而一想" },
+        { phrase: "on the contrary", meaning: "正相反" },
+        { phrase: "on the ground(s) of", meaning: "以……为理由，根据" },
+        { phrase: "on(the) one hand", meaning: "一方面" },
+        { phrase: "on the other hand", meaning: "另一方面" },
+        { phrase: "on/upon the point of", meaning: "即将……之时，正要……的时候" },
+        { phrase: "on the road", meaning: "在旅途中，（to）在……过程中" },
+        { phrase: "on the side", meaning: "作为兼职；另外" },
+        { phrase: "on/upon the spot", meaning: "当场，立即；在现场" },
+        { phrase: "on the whole", meaning: "总的看来；大体上" },
+        { phrase: "on time", meaning: "按时，准时" },
+        { phrase: "once again", meaning: "再一次" },
+        { phrase: "once(and) for all", meaning: "一劳永逸地，永远地" },
+        { phrase: "once in a while", meaning: "偶尔，间或" },
+        { phrase: "once more/again", meaning: "再一次" },
+        { phrase: "once upon a time", meaning: "（常用于故事开头）从前" },
+        { phrase: "out of breath", meaning: "上气不接下气" },
+        { phrase: "out of control", meaning: "不受控制，失去控制" },
+        { phrase: "out of date", meaning: "废弃的；过时的" },
+        { phrase: "out of order", meaning: "不整齐；（工作）不正常的，出故障的" },
+        { phrase: "out of place", meaning: "不在合适的位置；不恰当的" },
+        { phrase: "out of practice", meaning: "久不练习，荒疏" },
+        { phrase: "out of sight", meaning: "在视程之外，看不见" },
+        { phrase: "out of the question", meaning: "不可能的，办不到的；不必谈的" },
+        { phrase: "out of touch(with)", meaning: "（与）……无联系，（无）……的消息" },
+        { phrase: "over and over(again)", meaning: "反复，再三" },
+        { phrase: "so as to", meaning: "为的是，结果使，以致" },
+        { phrase: "so... as to", meaning: "如此……以致" },
+        { phrase: "so far", meaning: "迄今为止；就此范围（程度等）说来" },
+        { phrase: "so/as far as... be concerned", meaning: "就……而言" },
+        { phrase: "sooner or later", meaning: "迟早，早晚" },
+        { phrase: "thanks to", meaning: "幸亏；由于" },
+        { phrase: "to the point", meaning: "中肯，切题，切中要害" },
+        { phrase: "under control", meaning: "被控制住" },
+        { phrase: "under/in the circumstances", meaning: "（情况）既然如此，在这种情况下" },
+        { phrase: "under way", meaning: "在进行中；（船）在行进" },
+        { phrase: "up to", meaning: "忙于，从事于；胜任，适于；直到" },
+        { phrase: "up/down to date", meaning: "现代化的，切合目前情况的，时新的" },
+        { phrase: "with/in regard to", meaning: "关于，至于" },
+        { phrase: "with respect to", meaning: "关于，至于" },
+        { phrase: "with the exception of", meaning: "除……外" },
+        { phrase: "without question", meaning: "毫无疑问，毫无异议" },
+        { phrase: "word for word", meaning: "逐字，一字不变地" },
+      ];
+
+      const STORAGE_KEY = "phrase-trainer-state-v1";
+      const STORAGE_VERSION = 1;
+      const KNOWN = "known";
+      const UNKNOWN = "unknown";
+
+      const els = {
+        app: document.getElementById("app"),
+        modeSwitch: document.getElementById("modeSwitch"),
+        normalModeButton: document.getElementById("normalModeButton"),
+        focusModeButton: document.getElementById("focusModeButton"),
+        normalModeCount: document.getElementById("normalModeCount"),
+        focusModeCount: document.getElementById("focusModeCount"),
+        resetButton: document.getElementById("resetButton"),
+        studyView: document.getElementById("studyView"),
+        studyCard: document.getElementById("studyCard"),
+        cardKicker: document.getElementById("cardKicker"),
+        speakButton: document.getElementById("speakButton"),
+        speakLabel: document.getElementById("speakLabel"),
+        markButton: document.getElementById("markButton"),
+        markIcon: document.getElementById("markIcon"),
+        markLabel: document.getElementById("markLabel"),
+        phraseText: document.getElementById("phraseText"),
+        meaning: document.getElementById("meaning"),
+        meaningText: document.getElementById("meaningText"),
+        tapHint: document.getElementById("tapHint"),
+        actions: document.getElementById("actions"),
+        knownButton: document.getElementById("knownButton"),
+        unknownButton: document.getElementById("unknownButton"),
+        emptyDeck: document.getElementById("emptyDeck"),
+        emptyFocus: document.getElementById("emptyFocus"),
+        backToNormalButton: document.getElementById("backToNormalButton"),
+        knownCount: document.getElementById("knownCount"),
+        unknownCount: document.getElementById("unknownCount"),
+        statsNote: document.getElementById("statsNote"),
+        toast: document.getElementById("toast"),
+        resetModal: document.getElementById("resetModal"),
+        modalBackdrop: document.getElementById("modalBackdrop"),
+        cancelResetButton: document.getElementById("cancelResetButton"),
+        confirmResetButton: document.getElementById("confirmResetButton")
+      };
+
+      const deck = buildDeck(phrases);
+      const loaded = loadState(deck);
+      let state = loaded.state;
+      let revealed = false;
+      let modalOpen = false;
+      let lastFocusedBeforeModal = null;
+      let toastHideTimer = 0;
+      let toastRemoveTimer = 0;
+
+      const speechSupported =
+        "speechSynthesis" in window &&
+        typeof window.SpeechSynthesisUtterance === "function";
+      const speechSynth = speechSupported ? window.speechSynthesis : null;
+      let activeUtterance = null;
+
+      function buildDeck(source) {
+        if (!Array.isArray(source)) {
+          return [];
+        }
+
+        const seen = new Map();
+        const result = [];
+
+        source.forEach((rawItem) => {
+          if (!rawItem || typeof rawItem.phrase !== "string") {
+            return;
+          }
+
+          const phrase = rawItem.phrase.trim();
+          if (!phrase) {
+            return;
+          }
+
+          const meaning = typeof rawItem.meaning === "string"
+            ? rawItem.meaning.trim()
+            : "";
+          const baseId = JSON.stringify([phrase, meaning]);
+          const occurrence = seen.get(baseId) || 0;
+          seen.set(baseId, occurrence + 1);
+
+          result.push({
+            phrase,
+            meaning: meaning || "（暂无释义）",
+            id: `${baseId}#${occurrence}`
+          });
+        });
+
+        return result;
+      }
+
+      function createDefaultState() {
+        return {
+          version: STORAGE_VERSION,
+          mode: "normal",
+          normalIndex: 0,
+          focusIndex: 0,
+          counts: {
+            known: 0,
+            unknown: 0
+          },
+          results: {},
+          marked: {}
+        };
+      }
+
+      function loadState(items) {
+        const fallback = {
+          state: createDefaultState(),
+          restored: false
+        };
+
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            return fallback;
+          }
+
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+            return fallback;
+          }
+
+          const next = createDefaultState();
+          next.mode = parsed.mode === "focus" ? "focus" : "normal";
+          next.normalIndex = clampIndex(parsed.normalIndex, items.length);
+          next.focusIndex = toNonNegativeInteger(parsed.focusIndex);
+
+          if (parsed.counts && typeof parsed.counts === "object") {
+            next.counts.known = toNonNegativeInteger(parsed.counts.known);
+            next.counts.unknown = toNonNegativeInteger(parsed.counts.unknown);
+          }
+
+          if (parsed.results && typeof parsed.results === "object" && !Array.isArray(parsed.results)) {
+            Object.keys(parsed.results).forEach((key) => {
+              const value = parsed.results[key];
+              if (value === KNOWN || value === UNKNOWN) {
+                next.results[key] = value;
+              }
+            });
+          }
+
+          if (parsed.marked && typeof parsed.marked === "object" && !Array.isArray(parsed.marked)) {
+            Object.keys(parsed.marked).forEach((key) => {
+              if (parsed.marked[key] === true) {
+                next.marked[key] = true;
+              }
+            });
+          }
+
+          return {
+            state: next,
+            restored: true
+          };
+        } catch (error) {
+          return fallback;
+        }
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            version: STORAGE_VERSION,
+            mode: state.mode,
+            normalIndex: state.normalIndex,
+            focusIndex: state.focusIndex,
+            counts: state.counts,
+            results: state.results,
+            marked: state.marked
+          }));
+        } catch (error) {
+          // 浏览器禁用本地存储时，页面仍可在当前会话中正常使用。
+        }
+      }
+
+      function toNonNegativeInteger(value) {
+        const number = Number(value);
+        if (!Number.isFinite(number) || number < 0) {
+          return 0;
+        }
+        return Math.floor(number);
+      }
+
+      function clampIndex(value, length) {
+        if (!length) {
+          return 0;
+        }
+        const number = toNonNegativeInteger(value);
+        return Math.min(number, length - 1);
+      }
+
+      function normalizeState() {
+        if (!deck.length) {
+          state.normalIndex = 0;
+          state.focusIndex = 0;
+          return;
+        }
+
+        state.normalIndex = clampIndex(state.normalIndex, deck.length);
+        if (state.mode !== "focus") {
+          state.mode = "normal";
+        }
+
+        const focusPositions = getFocusPositions();
+        state.focusIndex = focusPositions.length
+          ? clampIndex(state.focusIndex, focusPositions.length)
+          : 0;
+      }
+
+      function getFocusPositions() {
+        const positions = [];
+        deck.forEach((item, index) => {
+          if (state.marked[item.id] === true) {
+            positions.push(index);
+          }
+        });
+        return positions;
+      }
+
+      function isMarked(item) {
+        return Boolean(item) && state.marked[item.id] === true;
+      }
+
+      function getCurrentItem() {
+        if (!deck.length) {
+          return null;
+        }
+
+        if (state.mode === "focus") {
+          const positions = getFocusPositions();
+          if (!positions.length) {
+            state.focusIndex = 0;
+            return null;
+          }
+
+          state.focusIndex = clampIndex(state.focusIndex, positions.length);
+          return deck[positions[state.focusIndex]];
+        }
+
+        state.normalIndex = clampIndex(state.normalIndex, deck.length);
+        return deck[state.normalIndex];
+      }
+
+      function showView(target) {
+        els.studyView.hidden = target !== els.studyView;
+        els.emptyDeck.hidden = target !== els.emptyDeck;
+        els.emptyFocus.hidden = target !== els.emptyFocus;
+      }
+
+      function updateModeControls(focusPositions) {
+        const isNormal = state.mode === "normal";
+
+        els.normalModeButton.classList.toggle("is-active", isNormal);
+        els.focusModeButton.classList.toggle("is-active", !isNormal);
+        els.normalModeButton.setAttribute("aria-pressed", String(isNormal));
+        els.focusModeButton.setAttribute("aria-pressed", String(!isNormal));
+        els.normalModeCount.textContent = String(deck.length);
+        els.focusModeCount.textContent = String(focusPositions.length);
+      }
+
+      function updateStats() {
+        els.knownCount.textContent = String(state.counts.known);
+        els.unknownCount.textContent = String(state.counts.unknown);
+        els.statsNote.textContent = `共 ${deck.length} 条`;
+      }
+
+      function setRevealUi(item, keepReveal) {
+        if (!keepReveal) {
+          revealed = false;
+        }
+
+        if (revealed && item) {
+          els.meaning.hidden = false;
+          els.meaningText.textContent = item.meaning;
+          els.tapHint.hidden = true;
+          els.actions.hidden = false;
+        } else {
+          els.meaning.hidden = true;
+          els.meaningText.textContent = "";
+          els.tapHint.hidden = false;
+          els.actions.hidden = true;
+        }
+      }
+
+      function render(options = {}) {
+        const keepReveal = options.keepReveal === true;
+        const focusPositions = getFocusPositions();
+
+        updateStats();
+        updateModeControls(focusPositions);
+
+        if (!deck.length) {
+          revealed = false;
+          showView(els.emptyDeck);
+          els.modeSwitch.hidden = true;
+          els.resetButton.hidden = true;
+          return;
+        }
+
+        els.modeSwitch.hidden = false;
+        els.resetButton.hidden = false;
+
+        if (state.mode === "focus" && !focusPositions.length) {
+          revealed = false;
+          showView(els.emptyFocus);
+          return;
+        }
+
+        const item = getCurrentItem();
+        if (!item) {
+          showView(els.emptyFocus);
+          return;
+        }
+
+        showView(els.studyView);
+
+        if (state.mode === "focus") {
+          els.cardKicker.textContent =
+            `重点 ${state.focusIndex + 1} / ${focusPositions.length}`;
+        } else {
+          els.cardKicker.textContent =
+            `第 ${state.normalIndex + 1} / ${deck.length} 条`;
+        }
+
+        els.phraseText.textContent = item.phrase;
+        els.phraseText.classList.toggle(
+          "is-long",
+          item.phrase.length > 22 && item.phrase.length <= 38
+        );
+        els.phraseText.classList.toggle("is-very-long", item.phrase.length > 38);
+
+        const marked = isMarked(item);
+        els.studyCard.classList.toggle("is-marked", marked);
+        els.markButton.setAttribute("aria-pressed", String(marked));
+        els.markButton.setAttribute("aria-label", marked ? "取消重点标记" : "标记为重点");
+        els.markIcon.textContent = marked ? "★" : "☆";
+        els.markLabel.textContent = marked ? "已标重点" : "标记重点";
+
+        setRevealUi(item, keepReveal);
+      }
+
+      function revealMeaning() {
+        if (revealed) {
+          return;
+        }
+
+        const item = getCurrentItem();
+        if (!item) {
+          return;
+        }
+
+        revealed = true;
+        setRevealUi(item, true);
+
+        window.requestAnimationFrame(() => {
+          const rect = els.actions.getBoundingClientRect();
+          if (rect.bottom > window.innerHeight - 8) {
+            const reduceMotion = window.matchMedia
+              && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            els.actions.scrollIntoView({
+              behavior: reduceMotion ? "auto" : "smooth",
+              block: "center"
+            });
+          }
+        });
+      }
+
+      function advance() {
+        if (state.mode === "focus") {
+          const positions = getFocusPositions();
+          if (!positions.length) {
+            state.focusIndex = 0;
+            return;
+          }
+          state.focusIndex = (state.focusIndex + 1) % positions.length;
+          return;
+        }
+
+        if (deck.length) {
+          state.normalIndex = (state.normalIndex + 1) % deck.length;
+        }
+      }
+
+      function getAmericanVoice() {
+        if (!speechSupported || typeof speechSynth.getVoices !== "function") {
+          return null;
+        }
+
+        let voices = [];
+        try {
+          voices = speechSynth.getVoices() || [];
+        } catch (error) {
+          return null;
+        }
+
+        const americanVoices = voices.filter((voice) =>
+          /^en[-_]US$/i.test(voice.lang || "")
+        );
+        if (!americanVoices.length) {
+          return null;
+        }
+
+        const preferred = americanVoices.find((voice) =>
+          /samantha|google us english|microsoft (aria|jenny|guy)/i.test(voice.name || "")
+        );
+        return preferred
+          || americanVoices.find((voice) => voice.localService)
+          || americanVoices[0];
+      }
+
+      function phraseForSpeech(phrase) {
+        return String(phrase || "")
+          .replace(/\bsb's\b/gi, "somebody's")
+          .replace(/\bsb\b\.?/gi, "somebody")
+          .replace(/\bsth\b\.?/gi, "something")
+          .replace(/\+\s*v-ing\b/gi, "")
+          .replace(/\+\s*n\b/gi, "")
+          .replace(/\+/g, " ")
+          .replace(/\s*\/\s*-[a-z]+/gi, "")
+          .replace(/\s*\/\s*/g, " or ")
+          .replace(/\.\.\./g, " ")
+          .replace(/=/g, " or ")
+          .replace(/\s+([,.;:])/g, "$1")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function setSpeechUi(speaking) {
+        els.speakButton.classList.toggle("is-speaking", speaking);
+        els.speakButton.setAttribute(
+          "aria-label",
+          speaking ? "停止朗读" : "朗读短语（美式发音）"
+        );
+        els.speakLabel.textContent = speaking ? "停止" : "朗读";
+      }
+
+      function stopSpeech() {
+        if (!speechSupported) {
+          return;
+        }
+        activeUtterance = null;
+        try {
+          speechSynth.cancel();
+        } catch (error) {
+          // 忽略浏览器语音引擎的取消异常。
+        }
+        setSpeechUi(false);
+      }
+
+      function speakCurrentPhrase() {
+        if (!speechSupported) {
+          showToast("当前浏览器不支持语音朗读");
+          return;
+        }
+
+        if (activeUtterance) {
+          stopSpeech();
+          return;
+        }
+
+        const item = getCurrentItem();
+        if (!item) {
+          return;
+        }
+
+        const text = phraseForSpeech(item.phrase);
+        if (!text) {
+          return;
+        }
+
+        if (speechSynth.speaking || speechSynth.pending) {
+          try {
+            speechSynth.cancel();
+          } catch (error) {
+            // 清理可能残留在队列中的上一句。
+          }
+        }
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "en-US";
+        utterance.rate = 0.9;
+        utterance.pitch = 1;
+
+        const americanVoice = getAmericanVoice();
+        if (americanVoice) {
+          utterance.voice = americanVoice;
+          utterance.lang = americanVoice.lang || "en-US";
+        }
+
+        utterance.onend = () => {
+          if (activeUtterance === utterance) {
+            activeUtterance = null;
+            setSpeechUi(false);
+          }
+        };
+
+        utterance.onerror = (event) => {
+          if (activeUtterance !== utterance) {
+            return;
+          }
+          activeUtterance = null;
+          setSpeechUi(false);
+          if (event.error !== "canceled" && event.error !== "interrupted") {
+            showToast("暂时无法朗读，请检查设备的英文语音设置");
+          }
+        };
+
+        activeUtterance = utterance;
+        setSpeechUi(true);
+
+        try {
+          speechSynth.speak(utterance);
+        } catch (error) {
+          activeUtterance = null;
+          setSpeechUi(false);
+          showToast("暂时无法朗读，请检查设备的英文语音设置");
+        }
+      }
+
+      function recordAnswer(result) {
+        if (!revealed) {
+          return;
+        }
+
+        const item = getCurrentItem();
+        if (!item) {
+          return;
+        }
+
+        state.results[item.id] = result;
+        if (result === KNOWN) {
+          state.counts.known += 1;
+        } else if (result === UNKNOWN) {
+          state.counts.unknown += 1;
+        }
+
+        stopSpeech();
+        advance();
+        saveState();
+        render();
+      }
+
+      function toggleCurrentMark() {
+        const item = getCurrentItem();
+        if (!item) {
+          return;
+        }
+
+        const wasMarked = isMarked(item);
+        if (wasMarked) {
+          delete state.marked[item.id];
+        } else {
+          state.marked[item.id] = true;
+        }
+
+        if (state.mode === "focus" && wasMarked) {
+          stopSpeech();
+          const positions = getFocusPositions();
+          if (!positions.length) {
+            state.focusIndex = 0;
+          } else {
+            state.focusIndex = clampIndex(state.focusIndex, positions.length);
+          }
+          saveState();
+          render();
+          showToast("已取消重点标记");
+          return;
+        }
+
+        saveState();
+        render({ keepReveal: true });
+        showToast(wasMarked ? "已取消重点标记" : "已标记为重点");
+      }
+
+      function switchMode(mode) {
+        if (!deck.length || (mode !== "normal" && mode !== "focus")) {
+          return;
+        }
+        if (state.mode === mode) {
+          return;
+        }
+
+        stopSpeech();
+        state.mode = mode;
+        normalizeState();
+        saveState();
+        render();
+
+        if (mode === "focus" && getFocusPositions().length === 0) {
+          showToast("暂无重点短语，请先标记");
+        }
+      }
+
+      function resetProgress() {
+        stopSpeech();
+        state.mode = "normal";
+        state.normalIndex = 0;
+        state.focusIndex = 0;
+        state.counts.known = 0;
+        state.counts.unknown = 0;
+        state.results = {};
+        revealed = false;
+
+        saveState();
+        render();
+        showToast("已从头开始");
+      }
+
+      function openResetModal() {
+        if (!deck.length || modalOpen) {
+          return;
+        }
+
+        stopSpeech();
+        modalOpen = true;
+        lastFocusedBeforeModal = document.activeElement;
+        els.resetModal.hidden = false;
+        document.body.classList.add("modal-open");
+        els.app.inert = true;
+        window.requestAnimationFrame(() => {
+          els.cancelResetButton.focus({ preventScroll: true });
+        });
+      }
+
+      function closeResetModal(restoreFocus = true) {
+        if (!modalOpen) {
+          return;
+        }
+
+        modalOpen = false;
+        els.resetModal.hidden = true;
+        document.body.classList.remove("modal-open");
+        els.app.inert = false;
+
+        if (restoreFocus && lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === "function") {
+          lastFocusedBeforeModal.focus({ preventScroll: true });
+        }
+        lastFocusedBeforeModal = null;
+      }
+
+      function confirmReset() {
+        closeResetModal(false);
+        resetProgress();
+      }
+
+      function showToast(message) {
+        window.clearTimeout(toastHideTimer);
+        window.clearTimeout(toastRemoveTimer);
+
+        els.toast.textContent = message;
+        els.toast.hidden = false;
+
+        window.requestAnimationFrame(() => {
+          els.toast.classList.add("is-visible");
+        });
+
+        toastHideTimer = window.setTimeout(() => {
+          els.toast.classList.remove("is-visible");
+          toastRemoveTimer = window.setTimeout(() => {
+            els.toast.hidden = true;
+          }, 220);
+        }, 3200);
+      }
+
+      function handlePageClick(event) {
+        if (modalOpen) {
+          return;
+        }
+
+        const target = event.target instanceof Element ? event.target : null;
+        if (!target) {
+          return;
+        }
+
+        if (target.closest("button, a, input, select, textarea, [data-no-reveal]")) {
+          return;
+        }
+
+        revealMeaning();
+      }
+
+      function handleKeydown(event) {
+        if (!modalOpen) {
+          return;
+        }
+
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closeResetModal();
+          return;
+        }
+
+        if (event.key !== "Tab") {
+          return;
+        }
+
+        const first = els.cancelResetButton;
+        const last = els.confirmResetButton;
+
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+
+      function bindEvents() {
+        document.addEventListener("click", handlePageClick);
+        document.addEventListener("keydown", handleKeydown);
+
+        els.normalModeButton.addEventListener("click", () => switchMode("normal"));
+        els.focusModeButton.addEventListener("click", () => switchMode("focus"));
+        els.backToNormalButton.addEventListener("click", () => switchMode("normal"));
+        els.speakButton.addEventListener("click", speakCurrentPhrase);
+        els.markButton.addEventListener("click", toggleCurrentMark);
+        els.knownButton.addEventListener("click", () => recordAnswer(KNOWN));
+        els.unknownButton.addEventListener("click", () => recordAnswer(UNKNOWN));
+        els.resetButton.addEventListener("click", openResetModal);
+        els.cancelResetButton.addEventListener("click", () => closeResetModal());
+        els.confirmResetButton.addEventListener("click", confirmReset);
+        els.modalBackdrop.addEventListener("click", () => closeResetModal());
+
+        window.addEventListener("pagehide", () => {
+          stopSpeech();
+          saveState();
+        });
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "hidden") {
+            stopSpeech();
+            saveState();
+          }
+        });
+      }
+
+      function init() {
+        normalizeState();
+        render();
+        bindEvents();
+
+        if (speechSupported) {
+          try {
+            speechSynth.getVoices();
+          } catch (error) {
+            // 部分浏览器会在首次用户交互后才提供语音列表。
+          }
+        }
+
+        if (loaded.restored) {
+          if (deck.length && state.mode === "normal") {
+            showToast(`已恢复到第 ${state.normalIndex + 1} 条，继续背诵`);
+          } else if (deck.length && state.mode === "focus" && getFocusPositions().length) {
+            showToast(`已恢复到重点第 ${state.focusIndex + 1} 条，继续背诵`);
+          } else if (deck.length && state.mode === "focus") {
+            showToast("暂无重点短语，请先标记");
+          }
+        }
+
+        saveState();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
