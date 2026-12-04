@@ -522,12 +522,16 @@
       font-variant-numeric: tabular-nums;
     }
 
-    #knownCount {
-      color: var(--accent);
+    #todayCount {
+      color: var(--ink);
     }
 
-    #unknownCount {
+    #relearnCount {
       color: var(--unknown);
+    }
+
+    #masteredCount {
+      color: var(--accent);
     }
 
     .stats-divider {
@@ -598,6 +602,111 @@
 
     .secondary-button:active {
       background: var(--accent-soft);
+    }
+
+    .session-done {
+      padding-top: 30px;
+      padding-bottom: 22px;
+    }
+
+    .done-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin-top: 18px;
+      padding: 12px 4px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+
+    .done-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .done-stat + .done-stat {
+      border-left: 1px solid var(--line);
+    }
+
+    .done-stat strong {
+      color: var(--ink);
+      font-size: 1.12rem;
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .done-stat span {
+      color: var(--muted);
+      font-size: 0.68rem;
+    }
+
+    .done-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .done-actions .secondary-button {
+      flex: 1;
+      min-width: 0;
+      min-height: 48px;
+      margin-top: 0;
+      padding: 0 12px;
+      font-size: 0.86rem;
+    }
+
+    .secondary-button.is-quiet {
+      color: var(--ink-soft);
+      background: var(--surface-soft);
+      border-color: var(--line);
+      box-shadow: none;
+    }
+
+    .daily-limit {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--line-strong);
+    }
+
+    .daily-limit > span {
+      color: var(--muted);
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    .limit-buttons {
+      display: flex;
+      gap: 4px;
+      padding: 3px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .limit-buttons button {
+      min-width: 40px;
+      min-height: 42px;
+      padding: 0 9px;
+      color: var(--ink-soft);
+      background: transparent;
+      border: 0;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .limit-buttons button.is-active {
+      color: #ffffff;
+      background: var(--accent);
     }
 
     .toast {
@@ -867,7 +976,7 @@
 
     <nav class="mode-switch" id="modeSwitch" aria-label="背诵模式" hidden>
       <button class="mode-button is-active" id="normalModeButton" type="button" aria-pressed="true">
-        <span>普通模式</span>
+        <span>今日学习</span>
         <span class="mode-count" id="normalModeCount">0</span>
       </button>
       <button class="mode-button" id="focusModeButton" type="button" aria-pressed="false">
@@ -928,6 +1037,42 @@
         </div>
       </section>
 
+      <section class="empty session-done" id="sessionDone" hidden>
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none">
+            <path d="M5 12.5 9.5 17 19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2 id="doneTitle">今日任务完成</h2>
+        <p id="doneText">今天的新学和复习已经完成。</p>
+        <div class="done-summary">
+          <div class="done-stat">
+            <strong id="doneAnswers">0</strong>
+            <span>本次答题</span>
+          </div>
+          <div class="done-stat">
+            <strong id="doneAccuracy">0%</strong>
+            <span>正确率</span>
+          </div>
+          <div class="done-stat">
+            <strong id="doneTomorrow">0</strong>
+            <span>明日到期</span>
+          </div>
+        </div>
+        <div class="done-actions">
+          <button class="secondary-button" id="extraStudyButton" type="button">再学 10 条</button>
+          <button class="secondary-button is-quiet" id="doneBackButton" type="button" hidden>返回普通模式</button>
+        </div>
+        <div class="daily-limit">
+          <span>每日新学上限</span>
+          <div class="limit-buttons" role="group" aria-label="每日新学上限">
+            <button type="button" data-daily-limit="10">10</button>
+            <button type="button" data-daily-limit="20">20</button>
+            <button type="button" data-daily-limit="30">30</button>
+          </div>
+        </div>
+      </section>
+
       <section class="empty" id="emptyDeck" hidden>
         <div class="empty-icon" aria-hidden="true">
           <svg width="27" height="27" viewBox="0 0 24 24" fill="none">
@@ -954,13 +1099,18 @@
 
     <footer class="stats" aria-label="学习统计">
       <div class="stat">
-        <span>认识</span>
-        <strong id="knownCount">0</strong>
+        <span>今日</span>
+        <strong id="todayCount">0</strong>
       </div>
       <span class="stats-divider" aria-hidden="true"></span>
       <div class="stat">
-        <span>不认识</span>
-        <strong id="unknownCount">0</strong>
+        <span>回炉</span>
+        <strong id="relearnCount">0</strong>
+      </div>
+      <span class="stats-divider" aria-hidden="true"></span>
+      <div class="stat">
+        <span>掌握</span>
+        <strong id="masteredCount">0</strong>
       </div>
       <span class="stats-note" id="statsNote">共 0 条</span>
     </footer>
@@ -973,7 +1123,7 @@
     <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="resetTitle" aria-describedby="resetDescription">
       <div class="modal-handle" aria-hidden="true"></div>
       <h2 id="resetTitle">从头开始？</h2>
-      <p id="resetDescription">将清空普通模式和重点模式的进度，以及认识 / 不认识记录。重点标记会保留。</p>
+      <p id="resetDescription">将清空今日进度、记忆复习计划和答题记录。重点标记会保留。</p>
       <div class="modal-actions">
         <button class="cancel-button" id="cancelResetButton" type="button">取消</button>
         <button class="confirm-button" id="confirmResetButton" type="button">确认从头开始</button>
@@ -1917,10 +2067,14 @@
         { phrase: "word for word", meaning: "逐字，一字不变地" },
       ];
 
-      const STORAGE_KEY = "phrase-trainer-state-v1";
-      const STORAGE_VERSION = 1;
+      const STORAGE_KEY = "phrase-trainer-state-v2";
+      const LEGACY_STORAGE_KEY = "phrase-trainer-state-v1";
+      const STORAGE_VERSION = 2;
       const KNOWN = "known";
       const UNKNOWN = "unknown";
+      const DEFAULT_NEW_PER_DAY = 20;
+      const REQUEUE_GAP = 4;
+      const INTERVAL_DAYS = [0, 1, 2, 4, 7, 15, 30];
 
       const els = {
         app: document.getElementById("app"),
@@ -1948,8 +2102,18 @@
         emptyDeck: document.getElementById("emptyDeck"),
         emptyFocus: document.getElementById("emptyFocus"),
         backToNormalButton: document.getElementById("backToNormalButton"),
-        knownCount: document.getElementById("knownCount"),
-        unknownCount: document.getElementById("unknownCount"),
+        sessionDone: document.getElementById("sessionDone"),
+        doneTitle: document.getElementById("doneTitle"),
+        doneText: document.getElementById("doneText"),
+        doneAnswers: document.getElementById("doneAnswers"),
+        doneAccuracy: document.getElementById("doneAccuracy"),
+        doneTomorrow: document.getElementById("doneTomorrow"),
+        extraStudyButton: document.getElementById("extraStudyButton"),
+        doneBackButton: document.getElementById("doneBackButton"),
+        limitButtons: Array.from(document.querySelectorAll("[data-daily-limit]")),
+        todayCount: document.getElementById("todayCount"),
+        relearnCount: document.getElementById("relearnCount"),
+        masteredCount: document.getElementById("masteredCount"),
         statsNote: document.getElementById("statsNote"),
         toast: document.getElementById("toast"),
         resetModal: document.getElementById("resetModal"),
@@ -1959,6 +2123,7 @@
       };
 
       const deck = buildDeck(phrases);
+      const deckById = new Map(deck.map((item) => [item.id, item]));
       const loaded = loadState(deck);
       let state = loaded.state;
       let revealed = false;
@@ -2008,18 +2173,100 @@
         return result;
       }
 
+      function dateKey(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+
+      function todayKey() {
+        return dateKey(new Date());
+      }
+
+      function addDaysKey(days) {
+        const date = new Date();
+        date.setHours(12, 0, 0, 0);
+        date.setDate(date.getDate() + days);
+        return dateKey(date);
+      }
+
+      function createEmptyDaily() {
+        return {
+          date: todayKey(),
+          studied: {},
+          answers: 0,
+          correct: 0
+        };
+      }
+
       function createDefaultState() {
         return {
           version: STORAGE_VERSION,
           mode: "normal",
-          normalIndex: 0,
-          focusIndex: 0,
-          counts: {
-            known: 0,
-            unknown: 0
+          dailyNewLimit: DEFAULT_NEW_PER_DAY,
+          marked: {},
+          schedule: {},
+          sessions: {
+            normal: null,
+            focus: null
           },
-          results: {},
-          marked: {}
+          daily: createEmptyDaily()
+        };
+      }
+
+      function sanitizeSchedule(rawSchedule) {
+        const schedule = {};
+        if (!rawSchedule || typeof rawSchedule !== "object" || Array.isArray(rawSchedule)) {
+          return schedule;
+        }
+
+        Object.keys(rawSchedule).forEach((key) => {
+          const value = rawSchedule[key];
+          if (!value || typeof value !== "object") {
+            return;
+          }
+          const stage = Math.max(0, Math.min(6, toNonNegativeInteger(value.stage)));
+          const due = typeof value.due === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.due)
+            ? value.due
+            : todayKey();
+          schedule[key] = {
+            stage,
+            due,
+            seen: toNonNegativeInteger(value.seen),
+            lapses: toNonNegativeInteger(value.lapses),
+            lastResult: value.lastResult === KNOWN || value.lastResult === UNKNOWN
+              ? value.lastResult
+              : null
+          };
+        });
+
+        return schedule;
+      }
+
+      function sanitizeSession(rawSession, items) {
+        if (!rawSession || typeof rawSession !== "object") {
+          return null;
+        }
+
+        const validIds = new Set(items.map((item) => item.id));
+        const queue = [];
+        const seenIds = new Set();
+        if (Array.isArray(rawSession.queue)) {
+          rawSession.queue.forEach((id) => {
+            if (typeof id === "string" && validIds.has(id) && !seenIds.has(id)) {
+              seenIds.add(id);
+              queue.push(id);
+            }
+          });
+        }
+
+        return {
+          date: typeof rawSession.date === "string" ? rawSession.date : todayKey(),
+          queue,
+          answered: toNonNegativeInteger(rawSession.answered),
+          correct: toNonNegativeInteger(rawSession.correct),
+          newLearned: toNonNegativeInteger(rawSession.newLearned)
         };
       }
 
@@ -2031,38 +2278,92 @@
 
         try {
           const raw = window.localStorage.getItem(STORAGE_KEY);
-          if (!raw) {
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+              const next = createDefaultState();
+              next.mode = parsed.mode === "focus" ? "focus" : "normal";
+              next.dailyNewLimit = [10, 20, 30].includes(Number(parsed.dailyNewLimit))
+                ? Number(parsed.dailyNewLimit)
+                : DEFAULT_NEW_PER_DAY;
+
+              if (parsed.marked && typeof parsed.marked === "object" && !Array.isArray(parsed.marked)) {
+                Object.keys(parsed.marked).forEach((key) => {
+                  if (parsed.marked[key] === true) {
+                    next.marked[key] = true;
+                  }
+                });
+              }
+
+              next.schedule = sanitizeSchedule(parsed.schedule);
+              next.sessions.normal = sanitizeSession(parsed.sessions && parsed.sessions.normal, items);
+              next.sessions.focus = sanitizeSession(parsed.sessions && parsed.sessions.focus, items);
+
+              if (parsed.daily && parsed.daily.date === todayKey()) {
+                next.daily.date = parsed.daily.date;
+                next.daily.answers = toNonNegativeInteger(parsed.daily.answers);
+                next.daily.correct = toNonNegativeInteger(parsed.daily.correct);
+                if (parsed.daily.studied && typeof parsed.daily.studied === "object") {
+                  Object.keys(parsed.daily.studied).forEach((key) => {
+                    if (parsed.daily.studied[key] === true) {
+                      next.daily.studied[key] = true;
+                    }
+                  });
+                }
+              }
+
+              return {
+                state: next,
+                restored: true
+              };
+            }
+          }
+        } catch (error) {
+          // 无法读取新版本状态时，再尝试旧版本迁移。
+        }
+
+        try {
+          const legacyRaw = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+          if (!legacyRaw) {
             return fallback;
           }
 
-          const parsed = JSON.parse(raw);
-          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          const legacy = JSON.parse(legacyRaw);
+          if (!legacy || typeof legacy !== "object" || Array.isArray(legacy)) {
             return fallback;
           }
 
           const next = createDefaultState();
-          next.mode = parsed.mode === "focus" ? "focus" : "normal";
-          next.normalIndex = clampIndex(parsed.normalIndex, items.length);
-          next.focusIndex = toNonNegativeInteger(parsed.focusIndex);
+          next.mode = legacy.mode === "focus" ? "focus" : "normal";
+          const tomorrow = addDaysKey(1);
 
-          if (parsed.counts && typeof parsed.counts === "object") {
-            next.counts.known = toNonNegativeInteger(parsed.counts.known);
-            next.counts.unknown = toNonNegativeInteger(parsed.counts.unknown);
-          }
-
-          if (parsed.results && typeof parsed.results === "object" && !Array.isArray(parsed.results)) {
-            Object.keys(parsed.results).forEach((key) => {
-              const value = parsed.results[key];
-              if (value === KNOWN || value === UNKNOWN) {
-                next.results[key] = value;
+          if (legacy.marked && typeof legacy.marked === "object" && !Array.isArray(legacy.marked)) {
+            Object.keys(legacy.marked).forEach((key) => {
+              if (legacy.marked[key] === true) {
+                next.marked[key] = true;
               }
             });
           }
 
-          if (parsed.marked && typeof parsed.marked === "object" && !Array.isArray(parsed.marked)) {
-            Object.keys(parsed.marked).forEach((key) => {
-              if (parsed.marked[key] === true) {
-                next.marked[key] = true;
+          if (legacy.results && typeof legacy.results === "object" && !Array.isArray(legacy.results)) {
+            Object.keys(legacy.results).forEach((key) => {
+              const value = legacy.results[key];
+              if (value === KNOWN) {
+                next.schedule[key] = {
+                  stage: 1,
+                  due: tomorrow,
+                  seen: 1,
+                  lapses: 0,
+                  lastResult: KNOWN
+                };
+              } else if (value === UNKNOWN) {
+                next.schedule[key] = {
+                  stage: 0,
+                  due: todayKey(),
+                  seen: 1,
+                  lapses: 1,
+                  lastResult: UNKNOWN
+                };
               }
             });
           }
@@ -2081,11 +2382,11 @@
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
             version: STORAGE_VERSION,
             mode: state.mode,
-            normalIndex: state.normalIndex,
-            focusIndex: state.focusIndex,
-            counts: state.counts,
-            results: state.results,
-            marked: state.marked
+            dailyNewLimit: state.dailyNewLimit,
+            marked: state.marked,
+            schedule: state.schedule,
+            sessions: state.sessions,
+            daily: state.daily
           }));
         } catch (error) {
           // 浏览器禁用本地存储时，页面仍可在当前会话中正常使用。
@@ -2108,36 +2409,124 @@
         return Math.min(number, length - 1);
       }
 
+      function ensureDaily() {
+        const today = todayKey();
+        const changed = !state.daily || state.daily.date !== today;
+        if (changed) {
+          state.daily = createEmptyDaily();
+          state.sessions = {
+            normal: null,
+            focus: null
+          };
+        }
+        return changed;
+      }
+
       function normalizeState() {
+        ensureDaily();
         if (!deck.length) {
-          state.normalIndex = 0;
-          state.focusIndex = 0;
           return;
         }
 
-        state.normalIndex = clampIndex(state.normalIndex, deck.length);
         if (state.mode !== "focus") {
           state.mode = "normal";
         }
+        if (![10, 20, 30].includes(Number(state.dailyNewLimit))) {
+          state.dailyNewLimit = DEFAULT_NEW_PER_DAY;
+        }
 
-        const focusPositions = getFocusPositions();
-        state.focusIndex = focusPositions.length
-          ? clampIndex(state.focusIndex, focusPositions.length)
-          : 0;
-      }
-
-      function getFocusPositions() {
-        const positions = [];
-        deck.forEach((item, index) => {
-          if (state.marked[item.id] === true) {
-            positions.push(index);
+        Object.keys(state.schedule).forEach((id) => {
+          if (!deckById.has(id)) {
+            delete state.schedule[id];
           }
         });
-        return positions;
+        Object.keys(state.marked).forEach((id) => {
+          if (!deckById.has(id)) {
+            delete state.marked[id];
+          }
+        });
+        Object.keys(state.daily.studied).forEach((id) => {
+          if (!deckById.has(id)) {
+            delete state.daily.studied[id];
+          }
+        });
+
+        ensureSession(state.mode);
+      }
+
+      function getFocusItems() {
+        return deck.filter((item) => isMarked(item));
       }
 
       function isMarked(item) {
         return Boolean(item) && state.marked[item.id] === true;
+      }
+
+      function getModePool(mode) {
+        return mode === "focus" ? getFocusItems() : deck;
+      }
+
+      function buildSession(mode) {
+        const today = todayKey();
+        const pool = getModePool(mode);
+        const due = [];
+        const fresh = [];
+
+        pool.forEach((item) => {
+          const record = state.schedule[item.id];
+          if (!record) {
+            fresh.push(item);
+          } else if (record.due <= today) {
+            due.push({ item, record });
+          }
+        });
+
+        due.sort((left, right) => {
+          const byDue = left.record.due.localeCompare(right.record.due);
+          if (byDue !== 0) {
+            return byDue;
+          }
+          if (left.record.stage !== right.record.stage) {
+            return left.record.stage - right.record.stage;
+          }
+          return deck.indexOf(left.item) - deck.indexOf(right.item);
+        });
+
+        const queue = due.map((entry) => entry.item.id)
+          .concat(fresh.slice(0, state.dailyNewLimit).map((item) => item.id));
+
+        return {
+          date: today,
+          queue,
+          answered: 0,
+          correct: 0,
+          newLearned: 0
+        };
+      }
+
+      function sanitizeSessionQueue(session) {
+        const seen = new Set();
+        session.queue = session.queue.filter((id) => {
+          if (!deckById.has(id) || seen.has(id)) {
+            return false;
+          }
+          seen.add(id);
+          return true;
+        });
+        return session;
+      }
+
+      function ensureSession(mode, forceRebuild = false) {
+        ensureDaily();
+        let session = state.sessions[mode];
+        if (!session || forceRebuild || session.date !== state.daily.date) {
+          session = buildSession(mode);
+          state.sessions[mode] = session;
+          saveState();
+        } else {
+          sanitizeSessionQueue(session);
+        }
+        return session;
       }
 
       function getCurrentItem() {
@@ -2145,42 +2534,111 @@
           return null;
         }
 
-        if (state.mode === "focus") {
-          const positions = getFocusPositions();
-          if (!positions.length) {
-            state.focusIndex = 0;
-            return null;
+        const session = ensureSession(state.mode);
+        while (session.queue.length) {
+          const item = deckById.get(session.queue[0]);
+          if (item) {
+            return item;
           }
-
-          state.focusIndex = clampIndex(state.focusIndex, positions.length);
-          return deck[positions[state.focusIndex]];
+          session.queue.shift();
         }
-
-        state.normalIndex = clampIndex(state.normalIndex, deck.length);
-        return deck[state.normalIndex];
+        return null;
       }
 
       function showView(target) {
         els.studyView.hidden = target !== els.studyView;
+        els.sessionDone.hidden = target !== els.sessionDone;
         els.emptyDeck.hidden = target !== els.emptyDeck;
         els.emptyFocus.hidden = target !== els.emptyFocus;
       }
 
-      function updateModeControls(focusPositions) {
+      function getQueueCountPreview(mode) {
+        const existing = state.sessions[mode];
+        if (existing && existing.date === state.daily.date) {
+          return existing.queue.length;
+        }
+
+        const today = todayKey();
+        let dueCount = 0;
+        let freshCount = 0;
+        getModePool(mode).forEach((item) => {
+          const record = state.schedule[item.id];
+          if (!record) {
+            freshCount += 1;
+          } else if (record.due <= today) {
+            dueCount += 1;
+          }
+        });
+        return dueCount + Math.min(freshCount, state.dailyNewLimit);
+      }
+
+      function updateModeControls() {
         const isNormal = state.mode === "normal";
 
         els.normalModeButton.classList.toggle("is-active", isNormal);
         els.focusModeButton.classList.toggle("is-active", !isNormal);
         els.normalModeButton.setAttribute("aria-pressed", String(isNormal));
         els.focusModeButton.setAttribute("aria-pressed", String(!isNormal));
-        els.normalModeCount.textContent = String(deck.length);
-        els.focusModeCount.textContent = String(focusPositions.length);
+        els.normalModeCount.textContent = String(getQueueCountPreview("normal"));
+        els.focusModeCount.textContent = String(getQueueCountPreview("focus"));
       }
 
       function updateStats() {
-        els.knownCount.textContent = String(state.counts.known);
-        els.unknownCount.textContent = String(state.counts.unknown);
+        let relearn = 0;
+        let mastered = 0;
+        Object.keys(state.schedule).forEach((id) => {
+          const record = state.schedule[id];
+          if (!record) {
+            return;
+          }
+          if (record.stage === 0) {
+            relearn += 1;
+          }
+          if (record.stage >= 4) {
+            mastered += 1;
+          }
+        });
+
+        els.todayCount.textContent = String(Object.keys(state.daily.studied).length);
+        els.relearnCount.textContent = String(relearn);
+        els.masteredCount.textContent = String(mastered);
         els.statsNote.textContent = `共 ${deck.length} 条`;
+      }
+
+      function updateLimitButtons() {
+        els.limitButtons.forEach((button) => {
+          const isActive = Number(button.dataset.dailyLimit) === state.dailyNewLimit;
+          button.classList.toggle("is-active", isActive);
+          button.setAttribute("aria-pressed", String(isActive));
+        });
+      }
+
+      function hasMoreNewCards(mode) {
+        return getModePool(mode).some((item) => !state.schedule[item.id]);
+      }
+
+      function renderSessionDone(session) {
+        const accuracy = session.answered
+          ? Math.round((session.correct / session.answered) * 100)
+          : 0;
+        const tomorrow = addDaysKey(1);
+        const tomorrowCount = getModePool(state.mode).filter((item) => {
+          const record = state.schedule[item.id];
+          return record && record.due === tomorrow;
+        }).length;
+
+        els.doneTitle.textContent = state.mode === "focus"
+          ? "重点短语已复习完"
+          : "今日任务完成";
+        els.doneText.textContent = session.answered
+          ? `本轮答对 ${session.correct} 次，共答题 ${session.answered} 次。`
+          : "今天没有到期需要复习的短语。";
+        els.doneAnswers.textContent = String(session.answered);
+        els.doneAccuracy.textContent = `${accuracy}%`;
+        els.doneTomorrow.textContent = String(tomorrowCount);
+        els.extraStudyButton.hidden = !hasMoreNewCards(state.mode);
+        els.doneBackButton.hidden = state.mode !== "focus";
+        updateLimitButtons();
       }
 
       function setRevealUi(item, keepReveal) {
@@ -2203,10 +2661,11 @@
 
       function render(options = {}) {
         const keepReveal = options.keepReveal === true;
-        const focusPositions = getFocusPositions();
+        ensureDaily();
+        const focusItems = getFocusItems();
 
         updateStats();
-        updateModeControls(focusPositions);
+        updateModeControls();
 
         if (!deck.length) {
           revealed = false;
@@ -2219,27 +2678,33 @@
         els.modeSwitch.hidden = false;
         els.resetButton.hidden = false;
 
-        if (state.mode === "focus" && !focusPositions.length) {
+        if (state.mode === "focus" && !focusItems.length) {
           revealed = false;
           showView(els.emptyFocus);
           return;
         }
 
+        const session = ensureSession(state.mode);
+        if (!session.queue.length) {
+          revealed = false;
+          renderSessionDone(session);
+          showView(els.sessionDone);
+          return;
+        }
+
         const item = getCurrentItem();
         if (!item) {
-          showView(els.emptyFocus);
+          revealed = false;
+          renderSessionDone(session);
+          showView(els.sessionDone);
           return;
         }
 
         showView(els.studyView);
 
-        if (state.mode === "focus") {
-          els.cardKicker.textContent =
-            `重点 ${state.focusIndex + 1} / ${focusPositions.length}`;
-        } else {
-          els.cardKicker.textContent =
-            `第 ${state.normalIndex + 1} / ${deck.length} 条`;
-        }
+        const record = state.schedule[item.id];
+        const cardType = !record ? "新学" : record.stage === 0 ? "再练" : "复习";
+        els.cardKicker.textContent = `${cardType} · 剩 ${session.queue.length} 张`;
 
         els.phraseText.textContent = item.phrase;
         els.phraseText.classList.toggle(
@@ -2284,20 +2749,71 @@
         });
       }
 
-      function advance() {
-        if (state.mode === "focus") {
-          const positions = getFocusPositions();
-          if (!positions.length) {
-            state.focusIndex = 0;
-            return;
-          }
-          state.focusIndex = (state.focusIndex + 1) % positions.length;
+      function scheduleKnown(itemId, previous) {
+        const base = previous || { stage: 0, seen: 0, lapses: 0 };
+        const nextStage = base.stage === 0
+          ? 1
+          : Math.min(base.stage + 1, INTERVAL_DAYS.length - 1);
+        state.schedule[itemId] = {
+          stage: nextStage,
+          due: addDaysKey(INTERVAL_DAYS[nextStage]),
+          seen: toNonNegativeInteger(base.seen) + 1,
+          lapses: toNonNegativeInteger(base.lapses),
+          lastResult: KNOWN
+        };
+      }
+
+      function scheduleUnknown(itemId, previous) {
+        const base = previous || { stage: 0, seen: 0, lapses: 0 };
+        state.schedule[itemId] = {
+          stage: 0,
+          due: todayKey(),
+          seen: toNonNegativeInteger(base.seen) + 1,
+          lapses: toNonNegativeInteger(base.lapses) + 1,
+          lastResult: UNKNOWN
+        };
+      }
+
+      function addNewCards(count) {
+        const session = ensureSession(state.mode);
+        const inQueue = new Set(session.queue);
+        const additions = getModePool(state.mode).filter(
+          (item) => !state.schedule[item.id] && !inQueue.has(item.id)
+        ).slice(0, count);
+
+        if (!additions.length) {
+          return 0;
+        }
+
+        additions.forEach((item) => session.queue.push(item.id));
+        saveState();
+        return additions.length;
+      }
+
+      function changeDailyNewLimit(value) {
+        const limit = Number(value);
+        if (![10, 20, 30].includes(limit)) {
           return;
         }
 
-        if (deck.length) {
-          state.normalIndex = (state.normalIndex + 1) % deck.length;
+        state.dailyNewLimit = limit;
+        const session = ensureSession(state.mode);
+        if (!session.queue.length) {
+          const extra = Math.max(0, limit - session.newLearned);
+          const added = extra > 0 ? addNewCards(extra) : 0;
+          saveState();
+          render();
+          if (added > 0) {
+            showToast(`每日上限已设为 ${limit} 条，新增 ${added} 条`);
+          } else {
+            showToast(`每日新学上限已设为 ${limit} 条`);
+          }
+          return;
         }
+
+        saveState();
+        updateLimitButtons();
+        showToast(`每日新学上限已设为 ${limit} 条，明天生效`);
       }
 
       function getAmericanVoice() {
@@ -2441,22 +2957,50 @@
           return;
         }
 
-        const item = getCurrentItem();
+        const session = ensureSession(state.mode);
+        const item = deckById.get(session.queue[0]);
         if (!item) {
+          render();
           return;
         }
 
-        state.results[item.id] = result;
-        if (result === KNOWN) {
-          state.counts.known += 1;
-        } else if (result === UNKNOWN) {
-          state.counts.unknown += 1;
+        const previous = state.schedule[item.id] || null;
+        const wasNew = !previous;
+        const isKnown = result === KNOWN;
+
+        if (isKnown) {
+          scheduleKnown(item.id, previous);
+        } else {
+          scheduleUnknown(item.id, previous);
+        }
+
+        session.queue.shift();
+        if (!isKnown) {
+          const insertAt = Math.min(REQUEUE_GAP - 1, session.queue.length);
+          session.queue.splice(insertAt, 0, item.id);
+        }
+
+        session.answered += 1;
+        if (isKnown) {
+          session.correct += 1;
+        }
+        if (wasNew) {
+          session.newLearned += 1;
+        }
+
+        state.daily.studied[item.id] = true;
+        state.daily.answers += 1;
+        if (isKnown) {
+          state.daily.correct += 1;
         }
 
         stopSpeech();
-        advance();
         saveState();
         render();
+
+        if (!isKnown) {
+          showToast("不认识，已加入回炉队列，稍后再次出现");
+        }
       }
 
       function toggleCurrentMark() {
@@ -2474,18 +3018,16 @@
 
         if (state.mode === "focus" && wasMarked) {
           stopSpeech();
-          const positions = getFocusPositions();
-          if (!positions.length) {
-            state.focusIndex = 0;
-          } else {
-            state.focusIndex = clampIndex(state.focusIndex, positions.length);
-          }
+          const session = ensureSession("focus");
+          session.queue = session.queue.filter((id) => id !== item.id);
+          state.sessions.focus = session;
           saveState();
           render();
           showToast("已取消重点标记");
           return;
         }
 
+        state.sessions.focus = null;
         saveState();
         render({ keepReveal: true });
         showToast(wasMarked ? "已取消重点标记" : "已标记为重点");
@@ -2501,11 +3043,13 @@
 
         stopSpeech();
         state.mode = mode;
-        normalizeState();
+        if (mode === "focus") {
+          state.sessions.focus = null;
+        }
         saveState();
         render();
 
-        if (mode === "focus" && getFocusPositions().length === 0) {
+        if (mode === "focus" && getFocusItems().length === 0) {
           showToast("暂无重点短语，请先标记");
         }
       }
@@ -2513,16 +3057,17 @@
       function resetProgress() {
         stopSpeech();
         state.mode = "normal";
-        state.normalIndex = 0;
-        state.focusIndex = 0;
-        state.counts.known = 0;
-        state.counts.unknown = 0;
-        state.results = {};
+        state.schedule = {};
+        state.sessions = {
+          normal: null,
+          focus: null
+        };
+        state.daily = createEmptyDaily();
         revealed = false;
 
         saveState();
         render();
-        showToast("已从头开始");
+        showToast("已从头开始，已生成今日学习计划");
       }
 
       function openResetModal() {
@@ -2632,10 +3177,26 @@
         els.normalModeButton.addEventListener("click", () => switchMode("normal"));
         els.focusModeButton.addEventListener("click", () => switchMode("focus"));
         els.backToNormalButton.addEventListener("click", () => switchMode("normal"));
+        els.doneBackButton.addEventListener("click", () => switchMode("normal"));
         els.speakButton.addEventListener("click", speakCurrentPhrase);
         els.markButton.addEventListener("click", toggleCurrentMark);
         els.knownButton.addEventListener("click", () => recordAnswer(KNOWN));
         els.unknownButton.addEventListener("click", () => recordAnswer(UNKNOWN));
+        els.extraStudyButton.addEventListener("click", () => {
+          const added = addNewCards(10);
+          if (added > 0) {
+            saveState();
+            render();
+            showToast(`已加入 ${added} 条新短语`);
+          } else {
+            showToast("没有更多新短语了");
+          }
+        });
+        els.limitButtons.forEach((button) => {
+          button.addEventListener("click", () => {
+            changeDailyNewLimit(Number(button.dataset.dailyLimit));
+          });
+        });
         els.resetButton.addEventListener("click", openResetModal);
         els.cancelResetButton.addEventListener("click", () => closeResetModal());
         els.confirmResetButton.addEventListener("click", confirmReset);
@@ -2666,13 +3227,16 @@
           }
         }
 
-        if (loaded.restored) {
-          if (deck.length && state.mode === "normal") {
-            showToast(`已恢复到第 ${state.normalIndex + 1} 条，继续背诵`);
-          } else if (deck.length && state.mode === "focus" && getFocusPositions().length) {
-            showToast(`已恢复到重点第 ${state.focusIndex + 1} 条，继续背诵`);
-          } else if (deck.length && state.mode === "focus") {
+        if (loaded.restored && deck.length) {
+          if (state.mode === "focus" && getFocusItems().length === 0) {
             showToast("暂无重点短语，请先标记");
+          } else {
+            const session = ensureSession(state.mode);
+            if (session.queue.length) {
+              showToast(`已恢复今日进度，剩余 ${session.queue.length} 张`);
+            } else {
+              showToast("今日任务已完成");
+            }
           }
         }
 
